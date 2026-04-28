@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Send Pitch Request | ReachPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --violet: #7C3AED;
+      --violet-light: #8B5CF6;
+      --violet-soft: #EDE9FE;
+      --violet-mid: #DDD6FE;
+      --white: #ffffff;
+      --off-white: #F9F7FF;
+      --text-dark: #1E1040;
+      --text-mid: #4B3F72;
+      --text-light: #7C6FA0;
+      --success: #10B981;
+      --error: #EF4444;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: white;
+      border-right: 1.5px solid var(--violet-mid);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+    }
+
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 24px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.05rem; color: var(--violet); text-decoration: none;
+    }
+
+    .sidebar-logo .star {
+      width: 28px; height: 28px; background: var(--violet);
+      border-radius: 7px; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .sidebar-logo .star svg { width: 14px; height: 14px; fill: white; }
+    .sidebar-logo span { color: var(--text-dark); font-size: 0.9rem; }
+
+    .sidebar-user {
+      padding: 16px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet), #A855F7);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 0.95rem; color: white; flex-shrink: 0;
+    }
+
+    .user-info .name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .user-info .role {
+      font-size: 0.72rem; color: var(--violet);
+      background: var(--violet-soft); border-radius: 10px;
+      padding: 1px 8px; display: inline-block; margin-top: 2px;
+    }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+    .nav-label {
+      font-size: 0.68rem; font-weight: 700; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; font-weight: 500;
+      color: var(--text-mid); text-decoration: none;
+      transition: all 0.2s; margin-bottom: 2px;
+    }
+
+    .nav-item:hover { background: var(--violet-soft); color: var(--violet); }
+    .nav-item.active {
+      background: var(--violet-soft); color: var(--violet);
+      font-weight: 600; border-left: 3px solid var(--violet);
+    }
+
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    .sidebar-bottom { padding: 16px 12px; border-top: 1.5px solid var(--violet-mid); }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; color: var(--error); text-decoration: none;
+      transition: all 0.2s; width: 100%; background: none; border: none; cursor: pointer;
+    }
+
+    .logout-btn:hover { background: #FEF2F2; }
+
+    /* MAIN */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1; display: flex; flex-direction: column; min-height: 100vh;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: white; border-bottom: 1.5px solid var(--violet-mid);
+      padding: 16px 32px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 40;
+    }
+
+    .topbar-left h1 {
+      font-family: 'Syne', sans-serif; font-size: 1.3rem;
+      font-weight: 800; color: var(--text-dark);
+    }
+
+    .topbar-left p { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+
+    .back-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: 10px;
+      background: var(--violet-soft); color: var(--violet);
+      font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; border: 1.5px solid var(--violet-mid);
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover { background: var(--violet-mid); }
+
+    /* CONTENT */
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* BUSINESS BANNER */
+    .biz-banner {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid);
+      padding: 20px 28px; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 20px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .biz-logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--violet), #A855F7);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.3rem; color: white; flex-shrink: 0;
+    }
+
+    .biz-info h2 {
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      font-weight: 800; color: var(--text-dark); margin-bottom: 4px;
+    }
+
+    .biz-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .biz-tag { font-size: 0.78rem; color: var(--text-light); }
+
+    .pitch-to-label { margin-left: auto; text-align: right; }
+    .pitch-to-label span {
+      font-size: 0.72rem; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.06em; display: block;
+    }
+    .pitch-to-label strong {
+      font-family: 'Syne', sans-serif; font-size: 0.95rem;
+      color: var(--violet); font-weight: 700;
+    }
+
+    /* PITCH GRID */
+    .pitch-grid {
+      display: grid; grid-template-columns: 1.4fr 1fr;
+      gap: 24px; animation: fadeUp 0.4s 0.1s ease both;
+    }
+
+    /* FORM CARD */
+    .form-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid); overflow: hidden;
+    }
+
+    .form-card-header {
+      padding: 18px 24px; border-bottom: 1.5px solid var(--violet-mid);
+    }
+
+    .form-card-header h3 {
+      font-family: 'Syne', sans-serif; font-size: 1rem;
+      font-weight: 700; color: var(--text-dark);
+    }
+
+    .form-card-header p { font-size: 0.78rem; color: var(--text-light); margin-top: 2px; }
+
+    .form-body { padding: 24px; }
+
+    /* SECTION DIVIDER */
+    .section-div {
+      display: flex; align-items: center; gap: 10px; margin: 24px 0 16px;
+    }
+
+    .section-div span {
+      font-size: 0.72rem; font-weight: 700; color: var(--violet);
+      text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap;
+    }
+
+    .section-div::before,
+    .section-div::after { content: ''; flex: 1; height: 1px; background: var(--violet-mid); }
+
+    /* FIELDS */
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--text-mid); }
+    .field label .req { color: var(--violet); }
+
+    .field input,
+    .field select,
+    .field textarea {
+      padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid var(--violet-mid);
+      background: var(--off-white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; color: var(--text-dark);
+      outline: none; transition: all 0.2s; width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--violet); background: white;
+      box-shadow: 0 0 0 3px var(--violet-soft);
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder { color: #C4B5FD; }
+
+    .field textarea { resize: vertical; min-height: 90px; }
+
+    /* MESSAGES */
+    .msg-error {
+      background: #FEF2F2; border: 1px solid #FECACA;
+      border-radius: 10px; padding: 12px 16px;
+      font-size: 0.83rem; color: var(--error); margin-bottom: 16px;
+    }
+
+    .msg-success {
+      background: #F0FDF4; border: 1px solid #BBF7D0;
+      border-radius: 10px; padding: 12px 16px;
+      font-size: 0.83rem; color: var(--success); margin-bottom: 16px;
+    }
+
+    /* SUBMIT */
+    .submit-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: var(--violet); color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all 0.25s; margin-top: 24px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .submit-btn:hover {
+      background: var(--violet-light); transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(124,58,237,0.3);
+    }
+
+    /* PREVIEW */
+    .preview-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .preview-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid);
+      overflow: hidden; position: sticky; top: 90px;
+    }
+
+    .preview-header {
+      padding: 16px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      background: linear-gradient(135deg, var(--violet), #A855F7);
+      color: white;
+    }
+
+    .preview-header h3 {
+      font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+    }
+
+    .preview-header p { font-size: 0.75rem; opacity: 0.8; margin-top: 2px; }
+
+    .preview-body { padding: 20px; }
+
+    .preview-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FEF3C7; color: #D97706;
+      font-size: 0.75rem; font-weight: 600;
+      padding: 5px 12px; border-radius: 20px; margin-bottom: 16px;
+    }
+
+    .preview-status::before {
+      content: ''; width: 6px; height: 6px;
+      border-radius: 50%; background: currentColor;
+    }
+
+    .preview-status.ready { background: #D1FAE5; color: #059669; }
+
+    .preview-item { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; }
+    .p-label {
+      font-size: 0.68rem; font-weight: 700; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .p-value { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .p-value.empty { color: var(--text-light); font-weight: 400; font-style: italic; }
+
+    .preview-divider { height: 1px; background: var(--violet-mid); margin: 12px 0; }
+
+    /* INFO BOX */
+    .info-box {
+      background: var(--violet-soft); border: 1px solid var(--violet-mid);
+      border-radius: 12px; padding: 14px 16px;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+
+    .info-box .icon { font-size: 1.1rem; flex-shrink: 0; }
+    .info-box p { font-size: 0.78rem; color: var(--text-mid); line-height: 1.5; }
+    .info-box p strong { color: var(--violet); }
+
+    /* TIPS */
+    .tips-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid); padding: 18px 20px;
+    }
+
+    .tips-card h4 {
+      font-family: 'Syne', sans-serif; font-size: 0.88rem;
+      font-weight: 700; color: var(--text-dark); margin-bottom: 12px;
+    }
+
+    .tip-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 0.78rem; color: var(--text-light);
+      line-height: 1.5; margin-bottom: 8px;
+    }
+
+    .tip-item::before {
+      content: '✦'; color: var(--violet);
+      font-size: 0.6rem; margin-top: 3px; flex-shrink: 0;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="{% url 'landing' %}" class="sidebar-logo">
+    <div class="star">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+    StartUp <span></span>
+  </a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">
+      {% if user.first_name %}{{ user.first_name|first|upper }}{% else %}U{% endif %}
+    </div>
+    <div class="user-info">
+      <div class="name">
+        {% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}
+      </div>
+      <div class="role"> Startup Owner</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="{% url 'dashboard' %}" class="nav-item">
+      <span class="icon"></span> Dashboard
+    </a>
+    <a href="{% url 'browse_businesses' %}" class="nav-item">
+      <span class="icon"></span> Browse Businesses
+    </a>
+    <a href="{% url 'all_pitches' %}" class="nav-item active">
+      <span class="icon"></span> My Pitches
+    </a>
+    <div class="nav-label" style="margin-top:12px;">Analytics</div>
+    <a href="{% url 'all_feedback_startup' %}" class="nav-item"><span class="icon"></span> Feedback</a>
+  
+   
+  </nav>
+
+  <div class="sidebar-bottom">
+    <a href="{% url 'logout' %}" class="logout-btn">
+      <span class="icon"></span> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Send Pitch Request </h1>
+      <p>Fill in your product details and purpose of meeting.</p>
+    </div>
+    <a href="{% url 'browse_businesses' %}" class="back-btn">← Back to Browse</a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- MESSAGES -->
+    {% if messages %}
+      {% for message in messages %}
+        {% if message.tags == 'error' %}
+          <div class="msg-error"> {{ message }}</div>
+        {% else %}
+          <div class="msg-success"> {{ message }}</div>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    <!-- BUSINESS BANNER -->
+    <div class="biz-banner">
+      <div class="biz-logo">{{ business.business_name|first|upper }}</div>
+      <div class="biz-info">
+        <h2>{{ business.business_name }}</h2>
+        <div class="biz-meta">
+          <span class="biz-tag"> {{ business.industry }}</span>
+          <span class="biz-tag"> {{ business.location }}</span>
+          {% if business.availability %}
+            <span class="biz-tag"> {{ business.availability }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="pitch-to-label">
+        <span>Pitching to</span>
+        <strong>{{ business.business_name }}</strong>
+      </div>
+    </div>
+
+    <!-- PITCH GRID -->
+    <div class="pitch-grid">
+
+      <!-- FORM -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <h3> Pitch Details</h3>
+          <p>Tell them about your product and what you need</p>
+        </div>
+
+        <div class="form-body">
+          <form method="POST" action="{% url 'send_pitch' business.username %}">
+            {% csrf_token %}
+
+            <!-- PRODUCT SECTION -->
+            <div class="section-div"><span>Product Details</span></div>
+
+            <div class="field">
+              <label>Product Name <span class="req">*</span></label>
+              <input
+                type="text"
+                name="product_name"
+                id="productName"
+                placeholder="e.g. FlowAI"
+                value="{% if startup %}{{ startup.product_name }}{% endif %}"
+                oninput="updatePreview()"
+                required/>
+            </div>
+
+            <div class="field">
+              <label>Product Description <span class="req">*</span></label>
+              <textarea
+                name="product_description"
+                id="productDesc"
+                placeholder="Briefly describe what your product does and the problem it solves..."
+                oninput="updatePreview()"
+                required>{% if startup %}{{ startup.product_description }}{% endif %}</textarea>
+            </div>
+
+            <!-- PURPOSE SECTION -->
+            <div class="section-div"><span>Purpose of Meeting</span></div>
+
+            <div class="field">
+              <label>What do you want from this meeting? <span class="req">*</span></label>
+              <select name="purpose" id="purposeSelect" onchange="updatePreview()" required>
+                <option value="" disabled selected>Select purpose</option>
+                <option value="Product Feedback"> Product Feedback</option>
+                <option value="Partnership Opportunity"> Partnership Opportunity</option>
+                <option value="Market Validation">Market Validation</option>
+                <option value="Pilot Testing"> Pilot Testing</option>
+                <option value="Investment Discussion">Investment Discussion</option>
+                <option value="General Discussion"> General Discussion</option>
+              </select>
+            </div>
+
+            <!-- SPECIAL MESSAGE -->
+            <div class="section-div"><span>Special Message</span></div>
+
+            <div class="field">
+              <label>Message to Business Owner</label>
+              <textarea
+                name="special_message"
+                id="specialMsg"
+                placeholder="Add a personal note to make your pitch stand out... (optional)"
+                oninput="updatePreview()"></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">
+               Send Pitch Request
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- PREVIEW COLUMN -->
+      <div class="preview-col">
+
+        <!-- LIVE PREVIEW -->
+        <div class="preview-card">
+          <div class="preview-header">
+            <h3> Pitch Preview</h3>
+            <p>How your pitch will look to the business</p>
+          </div>
+          <div class="preview-body">
+
+            <div class="preview-status" id="previewStatus">
+              Filling in details...
+            </div>
+
+            <div class="preview-item">
+              <span class="p-label">From</span>
+              <span class="p-value">
+                {% if startup %}{{ startup.startup_name }}{% else %}{{ user.username }}{% endif %}
+              </span>
+            </div>
+
+            <div class="preview-item">
+              <span class="p-label">To</span>
+              <span class="p-value">{{ business.business_name }}</span>
+            </div>
+
+            <div class="preview-divider"></div>
+
+            <div class="preview-item">
+              <span class="p-label">Product</span>
+              <span class="p-value empty" id="previewProduct">Not entered yet</span>
+            </div>
+
+            <div class="preview-item">
+              <span class="p-label">Purpose</span>
+              <span class="p-value empty" id="previewPurpose">Not selected yet</span>
+            </div>
+
+            <div class="preview-item">
+              <span class="p-label">Message</span>
+              <span class="p-value empty" id="previewMsg">No message added</span>
+            </div>
+
+            <div class="preview-divider"></div>
+
+            <!-- INFO BOX -->
+            <div class="info-box">
+              <span class="icon"></span>
+              <p>Meeting date, time and type will be decided by <strong>{{ business.business_name }}</strong> when they accept your pitch.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TIPS -->
+       
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updatePreview() {
+    var product = document.getElementById('productName').value;
+    var purpose = document.getElementById('purposeSelect').value;
+    var msg     = document.getElementById('specialMsg').value;
+
+    // Product
+    var prevProduct = document.getElementById('previewProduct');
+    if (product) {
+      prevProduct.textContent = product;
+      prevProduct.classList.remove('empty');
+    } else {
+      prevProduct.textContent = 'Not entered yet';
+      prevProduct.classList.add('empty');
+    }
+
+    // Purpose
+    var prevPurpose = document.getElementById('previewPurpose');
+    if (purpose) {
+      prevPurpose.textContent = purpose;
+      prevPurpose.classList.remove('empty');
+    } else {
+      prevPurpose.textContent = 'Not selected yet';
+      prevPurpose.classList.add('empty');
+    }
+
+    // Message
+    var prevMsg = document.getElementById('previewMsg');
+    if (msg) {
+      prevMsg.textContent = msg;
+      prevMsg.classList.remove('empty');
+    } else {
+      prevMsg.textContent = 'No message added';
+      prevMsg.classList.add('empty');
+    }
+
+    // Status
+    var status = document.getElementById('previewStatus');
+    if (product && purpose) {
+      status.textContent = ' Ready to Send!';
+      status.classList.add('ready');
+    } else {
+      status.textContent = 'Filling in details...';
+      status.classList.remove('ready');
+    }
+  }
+
+  // Init
+  updatePreview();
+</script>
+
+</body>
+</html>

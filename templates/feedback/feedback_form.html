@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Give Feedback | ReachPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --violet: #7C3AED;
+      --violet-light: #8B5CF6;
+      --violet-soft: #EDE9FE;
+      --violet-mid: #DDD6FE;
+      --white: #ffffff;
+      --off-white: #F9F7FF;
+      --text-dark: #1E1040;
+      --text-mid: #4B3F72;
+      --text-light: #7C6FA0;
+      --success: #10B981;
+      --error: #EF4444;
+      --warning: #F59E0B;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: white;
+      border-right: 1.5px solid var(--violet-mid);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+    }
+
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 24px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.05rem; color: var(--violet); text-decoration: none;
+    }
+
+    .sidebar-logo .star {
+      width: 28px; height: 28px; background: var(--violet);
+      border-radius: 7px; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .sidebar-logo .star svg { width: 14px; height: 14px; fill: white; }
+    .sidebar-logo span { color: var(--text-dark); font-size: 0.9rem; }
+
+    .sidebar-user {
+      padding: 16px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, #059669, #10B981);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 0.95rem; color: white; flex-shrink: 0;
+    }
+
+    .user-info .name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .user-info .role {
+      font-size: 0.72rem; color: #059669;
+      background: #D1FAE5; border-radius: 10px;
+      padding: 1px 8px; display: inline-block; margin-top: 2px;
+    }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    
+    .nav-label {
+      font-size: 0.68rem; font-weight: 700; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; font-weight: 500;
+      color: var(--text-mid); text-decoration: none;
+      transition: all 0.2s; margin-bottom: 2px;
+    }
+
+    .nav-item:hover { background: var(--violet-soft); color: var(--violet); }
+    .nav-item.active { background: var(--violet-soft); color: var(--violet); font-weight: 600; border-left: 3px solid var(--violet); }
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    .sidebar-bottom { padding: 16px 12px; border-top: 1.5px solid var(--violet-mid); }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; color: var(--error); text-decoration: none;
+      transition: all 0.2s; width: 100%; background: none; border: none; cursor: pointer;
+    }
+
+    .logout-btn:hover { background: #FEF2F2; }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* TOPBAR */
+    .topbar {
+      background: white; border-bottom: 1.5px solid var(--violet-mid);
+      padding: 16px 32px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 40;
+    }
+
+    .topbar-left h1 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--text-dark); }
+    .topbar-left p { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+
+    .back-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: 10px;
+      background: var(--violet-soft); color: var(--violet);
+      font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; border: 1.5px solid var(--violet-mid); transition: all 0.2s;
+    }
+
+    .back-btn:hover { background: var(--violet-mid); }
+
+    /* CONTENT */
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* MEETING BANNER */
+    .meeting-banner {
+      background: white; border-radius: 16px; border: 1.5px solid var(--violet-mid);
+      padding: 20px 28px; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 20px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .startup-logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--violet), #A855F7);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.3rem; color: white; flex-shrink: 0;
+    }
+
+    .meeting-info h2 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+    .meeting-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+    .meeting-tag { font-size: 0.78rem; color: var(--text-light); }
+
+    .feedback-for { margin-left: auto; text-align: right; }
+    .feedback-for span { font-size: 0.72rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; display: block; }
+    .feedback-for strong { font-family: 'Syne', sans-serif; font-size: 0.95rem; color: var(--violet); font-weight: 700; }
+
+    /* FORM LAYOUT */
+    .feedback-grid {
+      display: grid; grid-template-columns: 1fr 380px;
+      gap: 24px; animation: fadeUp 0.4s 0.1s ease both;
+    }
+
+    /* FORM CARD */
+    .form-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid); overflow: hidden;
+    }
+
+    .form-card-header {
+      padding: 18px 24px; border-bottom: 1.5px solid var(--violet-mid);
+    }
+
+    .form-card-header h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text-dark); }
+    .form-card-header p { font-size: 0.78rem; color: var(--text-light); margin-top: 2px; }
+
+    .form-body { padding: 24px; }
+
+    .section-div {
+      display: flex; align-items: center; gap: 10px; margin: 24px 0 16px;
+    }
+
+    .section-div span {
+      font-size: 0.72rem; font-weight: 700; color: var(--violet);
+      text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap;
+    }
+
+    .section-div::before, .section-div::after { content: ''; flex: 1; height: 1px; background: var(--violet-mid); }
+
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--text-mid); }
+    .field label .req { color: var(--violet); }
+
+    .field select,
+    .field textarea {
+      padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--violet-mid);
+      background: var(--off-white); font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; color: var(--text-dark); outline: none; transition: all 0.2s; width: 100%;
+    }
+
+    .field select:focus, .field textarea:focus {
+      border-color: var(--violet); background: white; box-shadow: 0 0 0 3px var(--violet-soft);
+    }
+
+    .field textarea { resize: vertical; min-height: 100px; }
+    .field textarea::placeholder { color: #C4B5FD; }
+
+    /* INTERESTED TOGGLE */
+    .toggle-options { display: flex; gap: 12px; }
+
+    .toggle-opt {
+      flex: 1; padding: 14px; border-radius: 12px;
+      border: 2px solid var(--violet-mid);
+      background: var(--off-white); cursor: pointer;
+      transition: all 0.2s; text-align: center;
+    }
+
+    .toggle-opt:hover { border-color: var(--violet-light); }
+
+    .toggle-opt.yes.selected { border-color: var(--success); background: #D1FAE5; }
+    .toggle-opt.no.selected  { border-color: var(--error); background: #FEE2E2; }
+
+    .toggle-opt .t-emoji { font-size: 1.5rem; margin-bottom: 6px; }
+    .toggle-opt .t-label { font-size: 0.85rem; font-weight: 700; color: var(--text-dark); }
+    .toggle-opt .t-sub   { font-size: 0.72rem; color: var(--text-light); margin-top: 2px; }
+
+    /* STAR RATING */
+    .star-rating {
+      display: flex; gap: 8px; margin-top: 4px;
+    }
+
+    .star-btn {
+      font-size: 1.8rem; cursor: pointer;
+      transition: transform 0.15s; opacity: 0.3;
+      background: none; border: none; padding: 0;
+    }
+
+    .star-btn.active { opacity: 1; }
+    .star-btn:hover { transform: scale(1.2); opacity: 1; }
+
+    .rating-label {
+      font-size: 0.78rem; color: var(--text-light);
+      margin-top: 8px; font-style: italic;
+    }
+
+    /* SUBMIT */
+    .submit-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: var(--violet); color: white;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all 0.25s; margin-top: 24px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .submit-btn:hover { background: var(--violet-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,58,237,0.3); }
+
+    /* SUMMARY CARD */
+    .summary-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .summary-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid);
+      overflow: hidden; position: sticky; top: 90px;
+    }
+
+    .summary-header {
+      padding: 16px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      background: linear-gradient(135deg, #059669, #10B981); color: white;
+    }
+
+    .summary-header h3 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; }
+    .summary-header p  { font-size: 0.75rem; opacity: 0.8; margin-top: 2px; }
+
+    .summary-body { padding: 20px; }
+
+    .summary-item { display: flex; flex-direction: column; gap: 3px; margin-bottom: 14px; }
+    .s-label { font-size: 0.68rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; }
+    .s-value { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+
+    .summary-divider { height: 1px; background: var(--violet-mid); margin: 12px 0; }
+
+    /* GUIDELINES */
+    .guidelines-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid); padding: 18px 20px;
+    }
+
+    .guidelines-card h4 { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--text-dark); margin-bottom: 12px; }
+
+    .guide-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 0.78rem; color: var(--text-light);
+      line-height: 1.5; margin-bottom: 8px;
+    }
+
+    .guide-item::before { content: '✦'; color: var(--violet); font-size: 0.6rem; margin-top: 3px; flex-shrink: 0; }
+
+    /* REJECTION REASON */
+    .rejection-section { display: none; }
+    .rejection-section.show { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="{% url 'landing' %}" class="sidebar-logo">
+    <div class="star">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+    StartUp <span>ReachPulse</span>
+  </a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">{% if user.first_name %}{{ user.first_name|first|upper }}{% else %}B{% endif %}</div>
+    <div class="user-info">
+      <div class="name">{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</div>
+      <div class="role">Business Owner</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="{% url 'business_dashboard' %}" class="nav-item"><span class="icon"></span> Dashboard</a>
+    <a href="#" class="nav-item"><span class="icon"></span> Pitch Requests</a>
+    <a href="#" class="nav-item"><span class="icon"></span> Meetings</a>
+    <div class="nav-label" style="margin-top:12px;">Feedback</div>
+    <a href="#" class="nav-item active"><span class="icon"></span> Give Feedback</a>
+    <a href="#" class="nav-item"><span class="icon"></span> Feedback History</a>
+   
+  </nav>
+
+  <div class="sidebar-bottom">
+    <a href="{% url 'logout' %}" class="logout-btn"><span class="icon"></span> Logout</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Give Feedback </h1>
+      <p>Share your thoughts about the pitch meeting.</p>
+    </div>
+    <a href="{% url 'business_dashboard' %}" class="back-btn">← Back to Dashboard</a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- MEETING BANNER -->
+    <div class="meeting-banner">
+      <div class="startup-logo">{{ meeting.startup_name|first|upper }}</div>
+      <div class="meeting-info">
+        <h2>{{ meeting.startup_name }}</h2>
+        <div class="meeting-meta">
+          <span class="meeting-tag"> {{ meeting.meeting_date }}</span>
+          <span class="meeting-tag"> {{ meeting.meeting_time }}</span>
+          <span class="meeting-tag">{{ meeting.meeting_type|default:"Online" }}</span>
+          {% if pitch %}<span class="meeting-tag">{{ pitch.product_name }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="feedback-for">
+        <span>Feedback for</span>
+        <strong>{{ meeting.startup_name }}</strong>
+      </div>
+    </div>
+
+    <!-- FEEDBACK GRID -->
+    <div class="feedback-grid">
+
+      <!-- FORM -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <h3>Your Feedback</h3>
+          <p>Be honest and constructive — your feedback helps startups grow</p>
+        </div>
+
+        <div class="form-body">
+          <form method="POST" action="{% url 'give_feedback' meeting.id %}">
+            {% csrf_token %}
+
+            <!-- INTEREST SECTION -->
+            <div class="section-div"><span>Overall Interest</span></div>
+
+            <div class="field">
+              <label>Are you interested in this product? <span class="req">*</span></label>
+              <input type="hidden" name="interested" id="interestedInput" value=""/>
+              <div class="toggle-options">
+                <div class="toggle-opt yes" onclick="selectInterest(this, 'yes')">
+                  
+                  <div class="t-label">Interested</div>
+                  <div class="t-sub">Would consider further</div>
+                </div>
+                <div class="toggle-opt no" onclick="selectInterest(this, 'no')">
+                
+                  <div class="t-label">Not Interested</div>
+                  <div class="t-sub">Not a fit right now</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- REJECTION REASON -->
+            <div class="rejection-section" id="rejectionSection">
+              <div class="field">
+                <label>Reason for not being interested <span class="req">*</span></label>
+                <select name="rejection_reason">
+                  <option value="" disabled selected>Select reason</option>
+                  <option value="Not relevant to our business">Not relevant to our business</option>
+                  <option value="Already using similar product">Already using similar product</option>
+                  <option value="Not the right time">Not the right time</option>
+                  <option value="Budget constraints">Budget constraints</option>
+                  <option value="Product not mature enough">Product not mature enough</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- RATING SECTION -->
+            <div class="section-div"><span>Rating</span></div>
+
+            <div class="field">
+              <label>Rate the pitch overall <span class="req">*</span></label>
+              <input type="hidden" name="rating" id="ratingInput" value="0"/>
+              <div class="star-rating">
+                <button type="button" class="star-btn" data-val="1" onclick="setRating(1)">⭐</button>
+                <button type="button" class="star-btn" data-val="2" onclick="setRating(2)">⭐</button>
+                <button type="button" class="star-btn" data-val="3" onclick="setRating(3)">⭐</button>
+                <button type="button" class="star-btn" data-val="4" onclick="setRating(4)">⭐</button>
+                <button type="button" class="star-btn" data-val="5" onclick="setRating(5)">⭐</button>
+              </div>
+              <div class="rating-label" id="ratingLabel">Click to rate</div>
+            </div>
+
+            <!-- PURPOSE RESPONSE -->
+            <div class="section-div"><span>Purpose Response</span></div>
+
+            <div class="field">
+              <label>
+                {% if pitch %}
+                  Response for "{{ pitch.purpose }}"
+                {% else %}
+                  How did the meeting go?
+                {% endif %}
+                <span class="req">*</span>
+              </label>
+              <select name="purpose_response" required>
+                <option value="" disabled selected>Select your response</option>
+                {% if pitch and pitch.purpose == "Partnership Opportunity" %}
+                  <option value="Open to Partnership"> Open to Partnership</option>
+                  <option value="Not Ready for Partnership"> Not Ready for Partnership</option>
+                  <option value="Need More Information">Need More Information</option>
+                {% elif pitch and pitch.purpose == "Investment Discussion" %}
+                  <option value="Interested in Investing"> Interested in Investing</option>
+                  <option value="Not Interested in Investing"> Not Interested in Investing</option>
+                  <option value="Need More Information">Need More Information</option>
+                {% elif pitch and pitch.purpose == "Pilot Testing" %}
+                  <option value="Ready for Pilot"> Ready for Pilot Testing</option>
+                  <option value="Not Ready for Pilot"> Not Ready for Pilot</option>
+                  <option value="Need More Information"> Need More Information</option>
+                {% elif pitch and pitch.purpose == "Market Validation" %}
+                  <option value="Product Fits Market"> Product Fits Our Market</option>
+                  <option value="Product Does Not Fit"> Product Does Not Fit</option>
+                  <option value="Partially Fits"> Partially Fits</option>
+                {% else %}
+                  <option value="Very Helpful"> Very Helpful Meeting</option>
+                  <option value="Somewhat Helpful"> Somewhat Helpful</option>
+                  <option value="Not Helpful"> Not Helpful</option>
+                {% endif %}
+              </select>
+            </div>
+
+            <!-- FEEDBACK SECTION -->
+            <div class="section-div"><span>Comments & Suggestions</span></div>
+
+            <div class="field">
+              <label>Overall Comments</label>
+              <textarea name="comments"
+                placeholder="Share your overall thoughts about the meeting, the product, and the startup team..."></textarea>
+            </div>
+
+            <div class="field">
+              <label>Suggestions for Improvement</label>
+              <textarea name="suggestions"
+                placeholder="What can the startup improve? What would make you more interested?..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+               Submit Feedback
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUMMARY COLUMN -->
+      <div class="summary-col">
+
+        <!-- MEETING SUMMARY -->
+        <div class="summary-card">
+          <div class="summary-header">
+            <h3> Meeting Summary</h3>
+            <p>Details of this meeting</p>
+          </div>
+          <div class="summary-body">
+            <div class="summary-item">
+              <span class="s-label">Startup</span>
+              <span class="s-value">{{ meeting.startup_name }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="s-label">Your Business</span>
+              <span class="s-value">{{ meeting.business_name }}</span>
+            </div>
+            <div class="summary-divider"></div>
+            {% if pitch %}
+            <div class="summary-item">
+              <span class="s-label">Product</span>
+              <span class="s-value">{{ pitch.product_name }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="s-label">Purpose</span>
+              <span class="s-value">{{ pitch.purpose }}</span>
+            </div>
+            <div class="summary-divider"></div>
+            {% endif %}
+            <div class="summary-item">
+              <span class="s-label">Meeting Date</span>
+              <span class="s-value">{{ meeting.meeting_date }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="s-label">Meeting Time</span>
+              <span class="s-value">{{ meeting.meeting_time }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="s-label">Meeting Type</span>
+              <span class="s-value">{{ meeting.meeting_type|default:"Online" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GUIDELINES -->
+        <div class="guidelines-card">
+          <h4> Feedback Guidelines</h4>
+          <div class="guide-item">Be honest — startups need real feedback to improve.</div>
+          <div class="guide-item">Mention specific strengths and weaknesses.</div>
+          <div class="guide-item">Suggest concrete improvements, not just criticism.</div>
+          <div class="guide-item">Your feedback is saved to help the startup grow.</div>
+          <div class="guide-item">Auto-categorization helps startups track patterns.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Interest toggle
+  function selectInterest(el, value) {
+    document.querySelectorAll('.toggle-opt').forEach(function(t) {
+      t.classList.remove('selected');
+    });
+    el.classList.add('selected');
+    document.getElementById('interestedInput').value = value;
+
+    // Show rejection reason if not interested
+    var rejectionSection = document.getElementById('rejectionSection');
+    if (value === 'no') {
+      rejectionSection.classList.add('show');
+    } else {
+      rejectionSection.classList.remove('show');
+    }
+  }
+
+  // Star rating
+  var currentRating = 0;
+  var ratingLabels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent! '];
+
+  function setRating(val) {
+    currentRating = val;
+    document.getElementById('ratingInput').value = val;
+    document.getElementById('ratingLabel').textContent = ratingLabels[val];
+
+    document.querySelectorAll('.star-btn').forEach(function(btn) {
+      if (parseInt(btn.getAttribute('data-val')) <= val) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+  }
+
+  // Hover effect for stars
+  document.querySelectorAll('.star-btn').forEach(function(btn) {
+    btn.addEventListener('mouseover', function() {
+      var hoverVal = parseInt(this.getAttribute('data-val'));
+      document.querySelectorAll('.star-btn').forEach(function(b) {
+        if (parseInt(b.getAttribute('data-val')) <= hoverVal) {
+          b.style.opacity = '1';
+        } else {
+          b.style.opacity = '0.3';
+        }
+      });
+    });
+
+    btn.addEventListener('mouseout', function() {
+      document.querySelectorAll('.star-btn').forEach(function(b) {
+        if (parseInt(b.getAttribute('data-val')) <= currentRating) {
+          b.style.opacity = '1';
+        } else {
+          b.style.opacity = '0.3';
+        }
+      });
+    });
+  });
+
+  // Form validation
+  document.querySelector('form').addEventListener('submit', function(e) {
+    var interested = document.getElementById('interestedInput').value;
+    var rating     = document.getElementById('ratingInput').value;
+
+    if (!interested) {
+      e.preventDefault();
+      alert('Please select if you are interested or not interested!');
+      return;
+    }
+
+    if (!rating || rating == '0') {
+      e.preventDefault();
+      alert('Please give a star rating!');
+      return;
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,670 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Startup Dashboard | ReachPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --violet: #7C3AED;
+      --violet-light: #8B5CF6;
+      --violet-soft: #EDE9FE;
+      --violet-mid: #DDD6FE;
+      --white: #ffffff;
+      --off-white: #F9F7FF;
+      --text-dark: #1E1040;
+      --text-mid: #4B3F72;
+      --text-light: #7C6FA0;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: white;
+      border-right: 1.5px solid var(--violet-mid);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+    }
+
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 24px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.05rem; color: var(--violet); text-decoration: none;
+    }
+
+    .sidebar-logo .star {
+      width: 28px; height: 28px; background: var(--violet);
+      border-radius: 7px; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .sidebar-logo .star svg { width: 14px; height: 14px; fill: white; }
+    .sidebar-logo span { color: var(--text-dark); font-size: 0.9rem; }
+
+    .sidebar-user {
+      padding: 16px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet), #A855F7);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 0.95rem; color: white; flex-shrink: 0;
+    }
+
+    .user-info .name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .user-info .role {
+      font-size: 0.72rem; color: var(--violet);
+      background: var(--violet-soft); border-radius: 10px;
+      padding: 1px 8px; display: inline-block; margin-top: 2px;
+    }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+    .nav-label {
+      font-size: 0.68rem; font-weight: 700; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; font-weight: 500;
+      color: var(--text-mid); text-decoration: none;
+      transition: all 0.2s; margin-bottom: 2px;
+    }
+
+    .nav-item:hover { background: var(--violet-soft); color: var(--violet); }
+    .nav-item.active {
+      background: var(--violet-soft); color: var(--violet);
+      font-weight: 600; border-left: 3px solid var(--violet);
+    }
+
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    .nav-badge {
+      margin-left: auto; background: var(--violet);
+      color: white; font-size: 0.65rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 10px;
+    }
+
+    .sidebar-bottom { padding: 16px 12px; border-top: 1.5px solid var(--violet-mid); }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; color: var(--error); text-decoration: none;
+      transition: all 0.2s; width: 100%; background: none; border: none; cursor: pointer;
+    }
+
+    .logout-btn:hover { background: #FEF2F2; }
+
+    /* MAIN */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1; display: flex; flex-direction: column; min-height: 100vh;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: white; border-bottom: 1.5px solid var(--violet-mid);
+      padding: 16px 32px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 40;
+    }
+
+    .topbar-left h1 {
+      font-family: 'Syne', sans-serif; font-size: 1.3rem;
+      font-weight: 800; color: var(--text-dark);
+    }
+
+    .topbar-left p { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+    .notif-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--violet-soft); border: 1.5px solid var(--violet-mid);
+      display: grid; place-items: center; cursor: pointer;
+      font-size: 1rem; position: relative;
+    }
+
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 8px; height: 8px; background: var(--error);
+      border-radius: 50%; border: 2px solid white;
+    }
+
+    .browse-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: 10px;
+      background: var(--violet); color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; transition: all 0.2s;
+      border: none; cursor: pointer;
+    }
+
+    .browse-btn:hover {
+      background: var(--violet-light); transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+    }
+
+    /* CONTENT */
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 18px; margin-bottom: 28px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .stat-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid);
+      padding: 20px 22px; transition: all 0.2s;
+      position: relative; overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+
+    .stat-card.total::before    { background: var(--violet); }
+    .stat-card.accepted::before { background: var(--success); }
+    .stat-card.pending::before  { background: var(--warning); }
+    .stat-card.rejected::before { background: var(--error); }
+
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(124,58,237,0.1); }
+
+    .stat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 1.1rem; }
+    .stat-card.total .stat-icon    { background: var(--violet-soft); }
+    .stat-card.accepted .stat-icon { background: #D1FAE5; }
+    .stat-card.pending .stat-icon  { background: #FEF3C7; }
+    .stat-card.rejected .stat-icon { background: #FEE2E2; }
+
+    .stat-change { font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
+    .stat-change.up      { background: #D1FAE5; color: var(--success); }
+    .stat-change.down    { background: #FEE2E2; color: var(--error); }
+    .stat-change.neutral { background: var(--violet-soft); color: var(--violet); }
+
+    .stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text-dark); line-height: 1; margin-bottom: 4px; }
+    .stat-label { font-size: 0.8rem; color: var(--text-light); font-weight: 500; }
+
+    /* GRID */
+    .grid-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; margin-bottom: 20px; animation: fadeUp 0.4s 0.1s ease both; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; animation: fadeUp 0.4s 0.2s ease both; }
+
+    /* CARD */
+    .card { background: white; border-radius: 16px; border: 1.5px solid var(--violet-mid); overflow: hidden; }
+
+    .card-header {
+      padding: 18px 22px; border-bottom: 1.5px solid var(--violet-mid);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-header h3 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--text-dark); }
+    .card-header p  { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+
+    .view-all { font-size: 0.78rem; color: var(--violet); font-weight: 600; text-decoration: none; }
+    .view-all:hover { opacity: 0.7; }
+
+    .card-body { padding: 18px 22px; }
+
+    /* TABLE */
+    .pitch-table { width: 100%; border-collapse: collapse; }
+    .pitch-table th { font-size: 0.72rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 12px 12px; text-align: left; border-bottom: 1.5px solid var(--violet-mid); }
+    .pitch-table td { padding: 13px 12px; font-size: 0.83rem; color: var(--text-mid); border-bottom: 1px solid #F0EAFF; }
+    .pitch-table tr:last-child td { border-bottom: none; }
+    .pitch-table tr:hover td { background: var(--off-white); }
+
+    .biz-name { font-weight: 600; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+    .biz-avatar { width: 28px; height: 28px; border-radius: 8px; background: var(--violet-soft); display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: var(--violet); flex-shrink: 0; }
+
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-badge.pending     { background: #FEF3C7; color: #D97706; }
+    .status-badge.accepted    { background: #D1FAE5; color: #059669; }
+    .status-badge.rejected    { background: #FEE2E2; color: #DC2626; }
+    .status-badge.rescheduled { background: var(--violet-soft); color: var(--violet); }
+
+    /* EMPTY */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-state p { font-size: 0.85rem; }
+
+    /* MEETINGS */
+    .meeting-item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-bottom: 1px solid #F0EAFF; }
+    .meeting-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .meeting-date-box { width: 44px; height: 48px; border-radius: 10px; background: var(--violet-soft); border: 1.5px solid var(--violet-mid); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .meeting-date-box .day   { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--violet); line-height: 1; }
+    .meeting-date-box .month { font-size: 0.62rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; }
+
+    .meeting-info .biz  { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .meeting-info .time { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+    .meeting-type { margin-left: auto; font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 8px; background: var(--violet-soft); color: var(--violet); flex-shrink: 0; }
+
+    /* FEEDBACK */
+    .feedback-item { padding: 14px 0; border-bottom: 1px solid #F0EAFF; }
+    .feedback-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .feedback-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .feedback-biz { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .stars { display: flex; gap: 2px; }
+    .star-icon { font-size: 0.75rem; }
+    .feedback-text { font-size: 0.8rem; color: var(--text-light); line-height: 1.5; }
+    .feedback-tag { display: inline-block; margin-top: 6px; font-size: 0.7rem; font-weight: 600; padding: 2px 10px; border-radius: 8px; }
+    .feedback-tag.interested     { background: #D1FAE5; color: #059669; }
+    .feedback-tag.not-interested { background: #FEE2E2; color: #DC2626; }
+
+    /* ── FEEDBACK SEGREGATION BARS — FIXED ── */
+    .seg-row { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
+    .seg-item { display: flex; flex-direction: column; gap: 6px; }
+    .seg-top { display: flex; justify-content: space-between; align-items: center; }
+    .seg-label { font-size: 0.82rem; font-weight: 600; }
+    .seg-count { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; }
+    .seg-bar { height: 8px; border-radius: 4px; overflow: hidden; }
+    .seg-fill { height: 100%; border-radius: 4px; transition: width 1s ease; min-width: 4px; }
+
+    .seg-hp .seg-label, .seg-hp .seg-count { color: #059669; }
+    .seg-hp .seg-bar  { background: #D1FAE5; }
+    .seg-hp .seg-fill { background: #10B981; }
+
+    .seg-p .seg-label, .seg-p .seg-count { color: #D97706; }
+    .seg-p .seg-bar  { background: #FEF3C7; }
+    .seg-p .seg-fill { background: #F59E0B; }
+
+    .seg-n .seg-label, .seg-n .seg-count { color: #2563EB; }
+    .seg-n .seg-bar  { background: #DBEAFE; }
+    .seg-n .seg-fill { background: #3B82F6; }
+
+    .seg-neg .seg-label, .seg-neg .seg-count { color: #DC2626; }
+    .seg-neg .seg-bar  { background: #FEE2E2; }
+    .seg-neg .seg-fill { background: #EF4444; }
+
+    .avg-rating-box {
+      background: var(--violet-soft); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .avg-rating-box .label { font-size: 0.8rem; color: var(--text-mid); font-weight: 500; }
+    .avg-rating-box .value { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--violet); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="{% url 'landing' %}" class="sidebar-logo">
+    <div class="star">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+    StartUp <span>ReachPulse</span>
+  </a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">
+      {% if user.first_name %}{{ user.first_name|first|upper }}{% else %}U{% endif %}
+    </div>
+    <div class="user-info">
+      <div class="name">{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</div>
+      <div class="role">Startup Owner</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="{% url 'dashboard' %}" class="nav-item active">
+      <span class="icon">🏠</span> Dashboard
+    </a>
+    <a href="{% url 'browse_businesses' %}" class="nav-item">
+      <span class="icon">🔍</span> Browse Businesses
+    </a>
+    <a href="{% url 'all_pitches' %}" class="nav-item">
+      <span class="icon">📤</span> My Pitches
+      {% if pending %}<span class="nav-badge">{{ pending }}</span>{% endif %}
+    </a>
+    <div class="nav-label" style="margin-top:12px;">Analytics</div>
+    <a href="{% url 'all_feedback_startup' %}" class="nav-item"><span class="icon">💬</span> Feedback</a>
+    <a href="{% url 'all_meetings_startup' %}" class="nav-item"><span class="icon">📅</span> Meetings</a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <a href="{% url 'logout' %}" class="logout-btn">
+      <span class="icon">🚪</span> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Welcome back, {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}! 👋</h1>
+      <p>Here's what's happening with your pitches today.</p>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <a href="{% url 'browse_businesses' %}" class="browse-btn">+ Send New Pitch</a>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card total">
+        <div class="stat-top">
+          <div class="stat-icon">📊</div>
+          <span class="stat-change neutral">Total</span>
+        </div>
+        <div class="stat-num">{{ total_pitches|default:"0" }}</div>
+        <div class="stat-label">Total Pitches Sent</div>
+      </div>
+      <div class="stat-card accepted">
+        <div class="stat-top">
+          <div class="stat-icon">✅</div>
+          <span class="stat-change up">Good</span>
+        </div>
+        <div class="stat-num">{{ accepted|default:"0" }}</div>
+        <div class="stat-label">Accepted Pitches</div>
+      </div>
+      <div class="stat-card pending">
+        <div class="stat-top">
+          <div class="stat-icon">⏳</div>
+          <span class="stat-change neutral">Waiting</span>
+        </div>
+        <div class="stat-num">{{ pending|default:"0" }}</div>
+        <div class="stat-label">Pending Pitches</div>
+      </div>
+      <div class="stat-card rejected">
+        <div class="stat-top">
+          <div class="stat-icon">❌</div>
+          <span class="stat-change down">Rejected</span>
+        </div>
+        <div class="stat-num">{{ rejected|default:"0" }}</div>
+        <div class="stat-label">Rejected Pitches</div>
+      </div>
+    </div>
+
+    <!-- GRID 2 -->
+    <div class="grid-2">
+
+      <!-- RECENT PITCHES -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Recent Pitch Requests</h3>
+            <p>Your latest pitch activity</p>
+          </div>
+          <a href="{% url 'all_pitches' %}" class="view-all">View all →</a>
+        </div>
+        <div class="card-body" style="padding: 0 22px;">
+          {% if recent_pitches %}
+          <table class="pitch-table">
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Product</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pitch in recent_pitches %}
+              <tr>
+                <td>
+                  <div class="biz-name">
+                    <div class="biz-avatar">{{ pitch.business_name|first|upper }}</div>
+                    {{ pitch.business_name }}
+                  </div>
+                </td>
+                <td>{{ pitch.product_name }}</td>
+                <td><span class="status-badge {{ pitch.status }}">{{ pitch.status|capfirst }}</span></td>
+                <td>{{ pitch.created_at|date:"M d" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No pitches sent yet.<br/>Browse businesses to get started!</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- BANNER IMAGE -->
+      <div class="card" style="overflow:hidden; min-height:280px;">
+        <img
+          src="{% static 'images/startup_banner.jpg' %}"
+          alt="Startup Growth"
+          style="width:100%; height:100%; min-height:280px; object-fit:cover; object-position:center; display:block;"
+          onerror="this.style.background='linear-gradient(135deg,#EDE9FE,#7C3AED)'; this.style.minHeight='280px'; this.removeAttribute('src');"
+        />
+      </div>
+
+    </div>
+
+    <!-- GRID 3 -->
+    <div class="grid-3">
+
+      <!-- FEEDBACK ANALYSIS — ALL SYNTAX FIXED HERE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Feedback Analysis</h3>
+            <p>
+              {% if avg_rating %}
+                Avg rating: ⭐ {{ avg_rating }}/5
+              {% else %}
+                No ratings yet
+              {% endif %}
+            </p>
+          </div>
+        </div>
+        <div class="card-body">
+
+          {% if avg_rating %}
+          <div class="avg-rating-box">
+            <span class="label">Average Rating</span>
+            <span class="value">⭐ {{ avg_rating }} / 5</span>
+          </div>
+          {% endif %}
+
+          <div class="seg-row">
+
+            <!-- Highly Positive -->
+            <div class="seg-item seg-hp">
+              <div class="seg-top">
+                <span class="seg-label">Highly Positive</span>
+                <span class="seg-count">{{ highly_positive|default:0 }}</span>
+              </div>
+              <div class="seg-bar">
+                <div class="seg-fill" id="bar-hp"></div>
+              </div>
+            </div>
+
+            <!-- Positive -->
+            <div class="seg-item seg-p">
+              <div class="seg-top">
+                <span class="seg-label">Positive</span>
+                <span class="seg-count">{{ positive|default:0 }}</span>
+              </div>
+              <div class="seg-bar">
+                <div class="seg-fill" id="bar-p"></div>
+              </div>
+            </div>
+
+            <!-- Neutral -->
+            <div class="seg-item seg-n">
+              <div class="seg-top">
+                <span class="seg-label">Neutral</span>
+                <span class="seg-count">{{ neutral|default:0 }}</span>
+              </div>
+              <div class="seg-bar">
+                <div class="seg-fill" id="bar-n"></div>
+              </div>
+            </div>
+
+            <!-- Negative -->
+            <div class="seg-item seg-neg">
+              <div class="seg-top">
+                <span class="seg-label">Negative</span>
+                <span class="seg-count">{{ negative|default:0 }}</span>
+              </div>
+              <div class="seg-bar">
+                <div class="seg-fill" id="bar-neg"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- UPCOMING MEETINGS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Upcoming Meetings</h3>
+            <p>Your scheduled calls</p>
+          </div>
+          <a href="{% url 'all_meetings_startup' %}" class="view-all">View all →</a>
+        </div>
+        <div class="card-body">
+          {% if upcoming_meetings %}
+            {% for meeting in upcoming_meetings %}
+            <div class="meeting-item">
+              <div class="meeting-date-box">
+                <div class="day">{{ meeting.meeting_date|date:"d" }}</div>
+                <div class="month">{{ meeting.meeting_date|date:"M" }}</div>
+              </div>
+              <div class="meeting-info">
+                <div class="biz">{{ meeting.business_name }}</div>
+                <div class="time">📅 {{ meeting.meeting_date }}</div>
+                <div class="time">🕐 {{ meeting.meeting_time }}</div>
+                {% if meeting.meeting_type == 'Online' and meeting.meeting_link %}
+                  <div class="time">
+                    <a href="{{ meeting.meeting_link }}" target="_blank"
+                       style="color:var(--violet);font-weight:600;font-size:0.75rem;">
+                      Join Meeting
+                    </a>
+                  </div>
+                {% elif meeting.meeting_type == 'Offline' and meeting.meeting_location %}
+                  <div class="time">📍 {{ meeting.meeting_location }}</div>
+                {% endif %}
+              </div>
+              <span class="meeting-type">{{ meeting.meeting_type|default:"Online" }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <p>No upcoming meetings yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- RECENT FEEDBACK -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Recent Feedback</h3>
+            <p>Latest feedback from businesses</p>
+          </div>
+          <a href="{% url 'all_feedback_startup' %}" class="view-all">View all →</a>
+        </div>
+        <div class="card-body">
+          {% if recent_feedback %}
+            {% for fb in recent_feedback %}
+            <div class="feedback-item">
+              <div class="feedback-top">
+                <span class="feedback-biz">{{ fb.business_name }}</span>
+                <div class="stars">
+                  {% if fb.rating %}
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= fb.rating %}
+                        <span class="star-icon">⭐</span>
+                      {% else %}
+                        <span class="star-icon" style="opacity:0.3;">⭐</span>
+                      {% endif %}
+                    {% endfor %}
+                  {% endif %}
+                </div>
+              </div>
+              <div class="feedback-text">{{ fb.suggestions|default:"No suggestions provided." }}</div>
+              {% if fb.interested %}
+                <span class="feedback-tag interested">✅ Interested</span>
+              {% else %}
+                <span class="feedback-tag not-interested">❌ Not Interested</span>
+              {% endif %}
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">💬</div>
+            <p>No feedback received yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── JS: Calculate bar widths safely — no Django template math errors ── -->
+<script>
+  // Get values passed from Django as data attributes — safe way
+  const hp  = parseInt("{{ highly_positive|default:0 }}") || 0;
+  const p   = parseInt("{{ positive|default:0 }}")        || 0;
+  const n   = parseInt("{{ neutral|default:0 }}")         || 0;
+  const neg = parseInt("{{ negative|default:0 }}")        || 0;
+
+  const total = hp + p + n + neg;
+
+  function setPct(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+    el.style.width = pct + '%';
+  }
+
+  // Set widths after page loads
+  window.addEventListener('load', function() {
+    setPct('bar-hp',  hp);
+    setPct('bar-p',   p);
+    setPct('bar-n',   n);
+    setPct('bar-neg', neg);
+  });
+</script>
+
+</body>
+</html>

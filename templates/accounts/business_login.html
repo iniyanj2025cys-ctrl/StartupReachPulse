@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – Business Owner | ReachPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--violet:#7C3AED;--violet-light:#8B5CF6;--violet-soft:#EDE9FE;--violet-mid:#DDD6FE;--off-white:#F9F7FF;--text-dark:#1E1040;--text-mid:#4B3F72;--text-light:#7C6FA0;--error:#EF4444}
+    body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#fff 0%,#F5F0FF 50%,#EDE9FE 100%);min-height:100vh;display:flex;flex-direction:column}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:18px 60px;background:rgba(255,255,255,0.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--violet-mid)}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--violet);text-decoration:none}
+    .nav-logo .star{width:30px;height:30px;background:var(--violet);border-radius:8px;display:grid;place-items:center}
+    .nav-logo .star svg{width:16px;height:16px;fill:white}
+    .nav-logo span{color:var(--text-dark)}
+    .nav-right{font-size:0.88rem;color:var(--text-light)}
+    .nav-right a{color:var(--violet);font-weight:600;text-decoration:none}
+    .main{flex:1;display:flex;align-items:center;justify-content:center;padding:50px 20px;position:relative;overflow:hidden}
+    .main::before{content:'';position:absolute;top:-100px;right:-80px;width:400px;height:400px;background:radial-gradient(circle,rgba(124,58,237,0.1) 0%,transparent 70%);border-radius:50%}
+    .main::after{content:'';position:absolute;bottom:-60px;left:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(168,85,247,0.07) 0%,transparent 70%);border-radius:50%}
+    .login-wrap{display:flex;gap:52px;align-items:center;max-width:960px;width:100%;position:relative;z-index:1;animation:fadeUp 0.5s ease both}
+    .left-panel{flex:1;min-width:0}
+    .left-badge{display:inline-flex;align-items:center;gap:7px;background:var(--violet-soft);border:1px solid var(--violet-mid);border-radius:20px;padding:6px 16px;font-size:0.75rem;font-weight:600;color:var(--violet);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px}
+    .left-panel h1{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:800;color:var(--text-dark);line-height:1.15;margin-bottom:14px}
+    .left-panel h1 span{color:var(--violet)}
+    .left-panel>p{font-size:0.9rem;color:var(--text-light);line-height:1.7;margin-bottom:32px}
+    .info-cards{display:flex;flex-direction:column;gap:14px}
+    .info-card{display:flex;align-items:flex-start;gap:14px;background:white;border-radius:14px;border:1.5px solid var(--violet-mid);padding:16px 18px;transition:all 0.2s}
+    .info-card:hover{border-color:var(--violet-light);box-shadow:0 4px 16px rgba(124,58,237,0.1)}
+    .info-icon{width:40px;height:40px;border-radius:10px;background:var(--violet-soft);display:grid;place-items:center;font-size:1.1rem;flex-shrink:0}
+    .info-card h4{font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;color:var(--text-dark);margin-bottom:3px}
+    .info-card p{font-size:0.78rem;color:var(--text-light);line-height:1.5;margin-bottom:0}
+    .form-card{width:420px;flex-shrink:0;background:white;border-radius:24px;border:1.5px solid var(--violet-mid);padding:40px 36px;box-shadow:0 20px 60px rgba(124,58,237,0.12)}
+    .form-card h2{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--text-dark);margin-bottom:6px}
+    .form-card h2 span{color:var(--violet)}
+    .form-card .sub{font-size:0.83rem;color:var(--text-light);margin-bottom:28px;line-height:1.5}
+    .error-msg{background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px 16px;font-size:0.83rem;color:var(--error);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+    .success-msg{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:12px 16px;font-size:0.83rem;color:#10B981;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+    .field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+    .field label{font-size:0.82rem;font-weight:600;color:var(--text-mid)}
+    .field input{padding:12px 14px;border-radius:10px;border:1.5px solid var(--violet-mid);background:var(--off-white);font-family:'DM Sans',sans-serif;font-size:0.88rem;color:var(--text-dark);outline:none;transition:all 0.2s;width:100%}
+    .field input:focus{border-color:var(--violet);background:white;box-shadow:0 0 0 3px var(--violet-soft)}
+    .field input::placeholder{color:#C4B5FD}
+    .pass-wrap{position:relative}
+    .pass-wrap input{padding-right:44px}
+    .pass-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-light);font-size:1rem}
+    .pass-toggle:hover{color:var(--violet)}
+    .field-row{display:flex;justify-content:space-between;align-items:center}
+    .forgot-link{font-size:0.78rem;color:var(--violet);text-decoration:none;font-weight:600}
+    .remember{display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-light);cursor:pointer}
+    .remember input{accent-color:var(--violet)}
+    .submit-btn{width:100%;padding:14px;border-radius:12px;border:none;background:var(--violet);color:white;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.25s;margin-top:8px}
+    .submit-btn:hover{background:var(--violet-light);transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,0.3)}
+    .divider{display:flex;align-items:center;gap:12px;margin:20px 0;font-size:0.75rem;color:var(--text-light)}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--violet-mid)}
+    .register-link{text-align:center;font-size:0.83rem;color:var(--text-light);margin-top:16px}
+    .register-link a{color:var(--violet);font-weight:600;text-decoration:none}
+    .back-link{display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.8rem;color:var(--text-light);text-decoration:none;margin-top:16px}
+    .back-link:hover{color:var(--violet)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="{% url 'landing' %}" class="nav-logo">
+    <div class="star"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+    StartUp <span>ReachPulse</span>
+  </a>
+  <div class="nav-right">New here? <a href="{% url 'register' %}?role=business">Create account</a></div>
+</nav>
+
+<div class="main">
+  <div class="login-wrap">
+
+    <div class="left-panel">
+      <div class="left-badge">🏢 Business Owner Portal</div>
+      <h1>Welcome <span>Back</span> to ReachPulse</h1>
+      <p>Log in to manage pitch requests, give feedback, and connect with innovative startups.</p>
+      <div class="info-cards">
+        <div class="info-card">
+          <div class="info-icon">📋</div>
+          <div><h4>Manage Pitch Requests</h4><p>Accept, reject or reschedule pitch requests from startups.</p></div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">💬</div>
+          <div><h4>Submit Feedback</h4><p>Give structured feedback after every pitch meeting.</p></div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🔍</div>
+          <div><h4>Discover Startups</h4><p>Find innovative startups relevant to your industry.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h2>Login to your <span>Account</span></h2>
+      <p class="sub">Enter your credentials to access your business dashboard.</p>
+
+      <!-- ✅ Success after registration -->
+      {% if success %}
+        <div class="success-msg">✅ {{ success }}</div>
+      {% endif %}
+
+      <!-- ✅ Error from bad login -->
+      {% if error %}
+        <div class="error-msg">⚠ {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="user_type" value="business"/>
+
+        <div class="field">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="Enter your username" required autofocus/>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label>Password</label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+          <div class="pass-wrap">
+            <input type="password" name="password" id="loginPass" placeholder="Enter your password" required/>
+            <button type="button" class="pass-toggle" onclick="togglePass()">👁</button>
+          </div>
+        </div>
+
+        <div class="field-row" style="margin-bottom:8px;">
+          <label class="remember"><input type="checkbox" name="remember"/> Remember me</label>
+        </div>
+
+        <button type="submit" class="submit-btn">🏢 Login to Dashboard →</button>
+      </form>
+
+      <div class="divider">or</div>
+      <div class="register-link">Don't have an account? <a href="{% url 'register' %}?role=business">Register as Business</a></div>
+      <a href="{% url 'choose_role' %}" class="back-link">← Choose a different role</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function togglePass() {
+    const input = document.getElementById('loginPass');
+    const btn = document.querySelector('.pass-toggle');
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁' : '🙈';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Join ReachPulse – Choose Your Role</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --violet: #7C3AED;
+      --violet-light: #8B5CF6;
+      --violet-soft: #EDE9FE;
+      --violet-mid: #DDD6FE;
+      --white: #ffffff;
+      --off-white: #F9F7FF;
+      --text-dark: #1E1040;
+      --text-mid: #4B3F72;
+      --text-light: #7C6FA0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: linear-gradient(135deg, #ffffff 0%, #F5F0FF 50%, #EDE9FE 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--violet-mid);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.2rem; color: var(--violet); text-decoration: none;
+    }
+
+    .nav-logo .star {
+      width: 30px; height: 30px; background: var(--violet);
+      border-radius: 8px; display: grid; place-items: center;
+    }
+
+    .nav-logo .star svg { width: 16px; height: 16px; fill: white; }
+    .nav-logo span { color: var(--text-dark); }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main::before {
+      content: '';
+      position: absolute; top: -100px; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .main::after {
+      content: '';
+      position: absolute; bottom: -80px; left: -60px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .top-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--violet-soft); border: 1px solid var(--violet-mid);
+      border-radius: 20px; padding: 6px 16px;
+      font-size: 0.75rem; font-weight: 600; color: var(--violet);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 20px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .main-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      color: var(--text-dark);
+      text-align: center;
+      margin-bottom: 12px;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+
+    .main-title span { color: var(--violet); }
+
+    .main-sub {
+      font-size: 0.95rem; color: var(--text-light);
+      text-align: center; max-width: 420px;
+      line-height: 1.7; margin-bottom: 56px;
+      animation: fadeUp 0.5s 0.15s ease both;
+    }
+
+    /* ── CARDS ── */
+    .cards {
+      display: flex; gap: 28px;
+      animation: fadeUp 0.5s 0.2s ease both;
+      position: relative; z-index: 1;
+    }
+
+    .role-card {
+      width: 300px;
+      background: white;
+      border-radius: 24px;
+      padding: 40px 32px;
+      border: 2px solid var(--violet-mid);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .role-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--violet), #A855F7);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+
+    .role-card:hover::before { transform: scaleX(1); }
+
+    .role-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--violet-light);
+      box-shadow: 0 20px 60px rgba(124,58,237,0.18);
+    }
+
+    .role-card.selected {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 4px var(--violet-soft);
+    }
+
+    .role-card.selected::before { transform: scaleX(1); }
+
+    .card-emoji {
+      font-size: 3rem; margin-bottom: 20px;
+      display: block;
+    }
+
+    .role-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem; font-weight: 800;
+      color: var(--text-dark); margin-bottom: 10px;
+    }
+
+    .role-card p {
+      font-size: 0.85rem; color: var(--text-light);
+      line-height: 1.65; margin-bottom: 24px;
+    }
+
+    .card-perks { list-style: none; margin-bottom: 28px; }
+    .card-perks li {
+      font-size: 0.83rem; color: var(--text-mid);
+      padding: 5px 0;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-perks li::before {
+      content: '✦'; color: var(--violet); font-size: 0.6rem; flex-shrink: 0;
+    }
+
+    .card-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      background: var(--violet-soft);
+      color: var(--violet);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 600;
+      border: 1.5px solid var(--violet-mid);
+      cursor: pointer;
+      transition: all 0.25s;
+      text-align: center;
+      display: block;
+      text-decoration: none;
+    }
+
+    .role-card:hover .card-btn {
+      background: var(--violet);
+      color: white;
+      border-color: var(--violet);
+    }
+
+    /* OR divider */
+    .or-divider {
+      display: flex; align-items: center;
+      font-size: 0.8rem; color: var(--text-light);
+      font-weight: 600; letter-spacing: 0.05em;
+      flex-direction: column; gap: 8px;
+      align-self: center;
+    }
+
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      width: 1px; height: 60px;
+      background: var(--violet-mid);
+    }
+
+    /* back link */
+    .back-link {
+      margin-top: 40px;
+      font-size: 0.85rem; color: var(--text-light);
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: color 0.2s;
+      animation: fadeUp 0.5s 0.3s ease both;
+    }
+    .back-link:hover { color: var(--violet); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="star">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+    StartUp <span>ReachPulse</span>
+  </a>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="top-tag">✦ Step 1 of 2 — Choose Your Role</div>
+
+  <h1 class="main-title">Who are <span>you joining</span> as?</h1>
+  <p class="main-sub">Pick your role to get started. This helps us personalise your experience on ReachPulse.</p>
+
+  <div class="cards">
+
+    <!-- STARTUP CARD -->
+    <a href="{% url 'register' %}?role=startup" class="role-card">
+      
+      <h2>Startup Owner</h2>
+      <p>You have an idea or product and want to pitch it to experienced business owners for feedback and growth.</p>
+      <ul class="card-perks">
+        <li>Browse & pitch to businesses</li>
+        <li>Get structured feedback</li>
+        <li>View insights & analytics</li>
+        <li>Track pitch acceptance rate</li>
+      </ul>
+      <span class="card-btn">Continue as Startup →</span>
+    </a>
+
+    <div class="or-divider">OR</div>
+
+    <!-- BUSINESS CARD -->
+    <a href="{% url 'register' %}?role=business" class="role-card">
+      
+      <h2>Business Owner</h2>
+      <p>You run an established business and want to evaluate startup pitches, give feedback, and discover emerging tech.</p>
+      <ul class="card-perks">
+        <li>Receive curated pitch requests</li>
+        <li>Accept, reject or reschedule</li>
+        <li>Submit structured feedback</li>
+        <li>Discover innovative startups</li>
+      </ul>
+      <span class="card-btn">Continue as Business →</span>
+    </a>
+
+  </div>
+
+  <a href="/" class="back-link">← Back to Home</a>
+</div>
+
+</body>
+</html>

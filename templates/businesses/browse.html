@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Businesses | ReachPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --violet: #7C3AED;
+      --violet-light: #8B5CF6;
+      --violet-soft: #EDE9FE;
+      --violet-mid: #DDD6FE;
+      --white: #ffffff;
+      --off-white: #F9F7FF;
+      --text-dark: #1E1040;
+      --text-mid: #4B3F72;
+      --text-light: #7C6FA0;
+      --success: #10B981;
+      --error: #EF4444;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: white;
+      border-right: 1.5px solid var(--violet-mid);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+    }
+
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 24px 20px;
+      border-bottom: 1.5px solid var(--violet-mid);
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.05rem; color: var(--violet); text-decoration: none;
+    }
+
+    .sidebar-logo .star {
+      width: 28px; height: 28px; background: var(--violet);
+      border-radius: 7px; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .sidebar-logo .star svg { width: 14px; height: 14px; fill: white; }
+    .sidebar-logo span { color: var(--text-dark); font-size: 0.9rem; }
+
+    .sidebar-user {
+      padding: 16px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet), #A855F7);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 0.95rem; color: white; flex-shrink: 0;
+    }
+
+    .user-info .name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .user-info .role {
+      font-size: 0.72rem; color: var(--violet);
+      background: var(--violet-soft); border-radius: 10px;
+      padding: 1px 8px; display: inline-block; margin-top: 2px;
+    }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+    .nav-label {
+      font-size: 0.68rem; font-weight: 700; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; font-weight: 500;
+      color: var(--text-mid); text-decoration: none;
+      transition: all 0.2s; margin-bottom: 2px;
+    }
+
+    .nav-item:hover { background: var(--violet-soft); color: var(--violet); }
+    .nav-item.active {
+      background: var(--violet-soft); color: var(--violet);
+      font-weight: 600; border-left: 3px solid var(--violet);
+    }
+
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    .sidebar-bottom { padding: 16px 12px; border-top: 1.5px solid var(--violet-mid); }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; font-weight: 500;
+      color: var(--error); text-decoration: none;
+      transition: all 0.2s; width: 100%;
+      background: none; border: none; cursor: pointer;
+    }
+
+    .logout-btn:hover { background: #FEF2F2; }
+
+    /* MAIN */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1; display: flex; flex-direction: column; min-height: 100vh;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: white; border-bottom: 1.5px solid var(--violet-mid);
+      padding: 16px 32px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 40;
+    }
+
+    .topbar-left h1 {
+      font-family: 'Syne', sans-serif; font-size: 1.3rem;
+      font-weight: 800; color: var(--text-dark);
+    }
+
+    .topbar-left p { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+
+    /* SEARCH BAR */
+    .search-wrap {
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--off-white); border: 1.5px solid var(--violet-mid);
+      border-radius: 10px; padding: 9px 14px; width: 280px;
+      transition: all 0.2s;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px var(--violet-soft);
+      background: white;
+    }
+
+    .search-box input {
+      border: none; background: none; outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; color: var(--text-dark); width: 100%;
+    }
+
+    .search-box input::placeholder { color: #C4B5FD; }
+    .search-icon { font-size: 0.9rem; color: var(--text-light); }
+
+    .search-btn {
+      padding: 10px 20px; border-radius: 10px;
+      background: var(--violet); color: white;
+      border: none; font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    .search-btn:hover { background: var(--violet-light); }
+
+    /* CONTENT */
+    .content {
+      padding: 28px 32px; flex: 1;
+      display: flex; gap: 24px;
+    }
+
+    /* FILTER SIDEBAR */
+    .filter-col {
+      width: 220px; flex-shrink: 0;
+    }
+
+    .filter-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid);
+      padding: 20px; position: sticky; top: 90px;
+    }
+
+    .filter-title {
+      font-family: 'Syne', sans-serif; font-size: 0.95rem;
+      font-weight: 700; color: var(--text-dark);
+      margin-bottom: 18px; display: flex;
+      align-items: center; justify-content: space-between;
+    }
+
+    .clear-btn {
+      font-size: 0.72rem; color: var(--violet);
+      font-weight: 600; text-decoration: none;
+      background: none; border: none; cursor: pointer;
+    }
+
+    .filter-group { margin-bottom: 18px; }
+
+    .filter-label {
+      font-size: 0.72rem; font-weight: 700;
+      color: var(--text-light); text-transform: uppercase;
+      letter-spacing: 0.06em; margin-bottom: 8px;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      width: 100%; padding: 9px 12px;
+      border-radius: 8px; border: 1.5px solid var(--violet-mid);
+      background: var(--off-white); font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem; color: var(--text-dark);
+      outline: none; transition: all 0.2s;
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+      border-color: var(--violet); background: white;
+    }
+
+    .apply-btn {
+      width: 100%; padding: 11px; border-radius: 10px;
+      background: var(--violet); color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; font-weight: 600;
+      border: none; cursor: pointer; transition: all 0.2s;
+      margin-top: 4px;
+    }
+
+    .apply-btn:hover { background: var(--violet-light); }
+
+    /* BUSINESSES GRID */
+    .businesses-col { flex: 1; min-width: 0; }
+
+    .results-info {
+      font-size: 0.82rem; color: var(--text-light);
+      margin-bottom: 18px; display: flex;
+      align-items: center; justify-content: space-between;
+    }
+
+    .results-info strong { color: var(--text-dark); }
+
+    .businesses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    /* BUSINESS CARD */
+    .biz-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid);
+      padding: 22px; transition: all 0.25s;
+      display: flex; flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .biz-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--violet-light);
+      box-shadow: 0 12px 32px rgba(124,58,237,0.12);
+    }
+
+    /* CARD TOP */
+    .card-top { display: flex; align-items: flex-start; gap: 12px; }
+
+    .biz-logo {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--violet), #A855F7);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.1rem; color: white; flex-shrink: 0;
+    }
+
+    .biz-title { flex: 1; min-width: 0; }
+
+    .biz-name {
+      font-family: 'Syne', sans-serif; font-size: 0.95rem;
+      font-weight: 700; color: var(--text-dark);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .biz-location {
+      font-size: 0.76rem; color: var(--text-light);
+      margin-top: 3px; display: flex; align-items: center; gap: 4px;
+    }
+
+    /* TAGS */
+    .biz-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      font-size: 0.72rem; font-weight: 500;
+      padding: 3px 10px; border-radius: 20px;
+      background: var(--violet-soft); color: var(--violet);
+      border: 1px solid var(--violet-mid);
+    }
+
+    .tag.green { background: #D1FAE5; color: #059669; border-color: #6EE7B7; }
+    .tag.blue  { background: #DBEAFE; color: #2563EB; border-color: #93C5FD; }
+
+    /* DESCRIPTION */
+    .biz-desc {
+      font-size: 0.81rem; color: var(--text-light);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* CARD FOOTER */
+    .card-footer {
+      display: flex; gap: 8px; margin-top: auto;
+      padding-top: 14px; border-top: 1px solid #F0EAFF;
+    }
+
+   
+
+    .btn-pitch:hover {
+      background: var(--violet-light);
+      transform: translateY(-1px);
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center; padding: 60px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-icon { font-size: 3rem; margin-bottom: 14px; }
+    .empty-state h3 {
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      font-weight: 700; color: var(--text-dark); margin-bottom: 8px;
+    }
+
+    .empty-state p { font-size: 0.85rem; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="{% url 'landing' %}" class="sidebar-logo">
+    <div class="star">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+    StartUp <span></span>
+  </a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">
+      {% if user.first_name %}{{ user.first_name|first|upper }}{% else %}U{% endif %}
+    </div>
+    <div class="user-info">
+      <div class="name">{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</div>
+      <div class="role"> Startup Owner</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="{% url 'dashboard' %}" class="nav-item">
+      <span class="icon"></span> Dashboard
+    </a>
+    <a href="{% url 'browse_businesses' %}" class="nav-item active">
+      <span class="icon"></span> Browse Businesses
+    </a>
+    <a href="{% url 'all_pitches' %}" class="nav-item">
+      <span class="icon"></span> My Pitches
+    </a>
+    <div class="nav-label" style="margin-top:12px;">Analytics</div>
+    <a href="{% url 'all_feedback_startup' %}" class="nav-item"><span class="icon"></span> Feedback</a>
+   
+    
+  </nav>
+
+  <div class="sidebar-bottom">
+    <a href="{% url 'logout' %}" class="logout-btn">
+      <span class="icon"></span> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Browse Businesses </h1>
+      <p>Find the right business to pitch your product to.</p>
+    </div>
+
+    <!-- SEARCH -->
+    <form method="GET" action="{% url 'browse_businesses' %}" class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon"></span>
+        <input type="text" name="search"
+          placeholder="Search by name or location..."
+          value="{{ search }}"/>
+      </div>
+      <button type="submit" class="search-btn">Search</button>
+    </form>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- FILTER SIDEBAR -->
+    <div class="filter-col">
+      <div class="filter-card">
+        <div class="filter-title">
+          Filters
+          <a href="{% url 'browse_businesses' %}" class="clear-btn">Clear all</a>
+        </div>
+
+        <form method="GET" action="{% url 'browse_businesses' %}">
+          {% if search %}
+            <input type="hidden" name="search" value="{{ search }}"/>
+          {% endif %}
+
+          <div class="filter-group">
+            <div class="filter-label">Industry</div>
+            <select name="industry">
+              <option value="">All Industries</option>
+              <option value="Technology"     {% if selected_industry == 'Technology' %}selected{% endif %}> Technology</option>
+              <option value="Healthcare"     {% if selected_industry == 'Healthcare' %}selected{% endif %}> Healthcare</option>
+              <option value="Finance"        {% if selected_industry == 'Finance' %}selected{% endif %}> Finance</option>
+              <option value="Education"      {% if selected_industry == 'Education' %}selected{% endif %}> Education</option>
+              <option value="Retail"         {% if selected_industry == 'Retail' %}selected{% endif %}> Retail</option>
+              <option value="Food & Beverage" {% if selected_industry == 'Food & Beverage' %}selected{% endif %}> Food & Beverage</option>
+              <option value="Logistics"      {% if selected_industry == 'Logistics' %}selected{% endif %}> Logistics</option>
+              <option value="Real Estate"    {% if selected_industry == 'Real Estate' %}selected{% endif %}> Real Estate</option>
+              <option value="Agriculture"    {% if selected_industry == 'Agriculture' %}selected{% endif %}> Agriculture</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Business Type</div>
+            <select name="business_type">
+              <option value="">All Types</option>
+              <option value="Retail"          {% if selected_type == 'Retail' %}selected{% endif %}>Retail</option>
+              <option value="Wholesale"       {% if selected_type == 'Wholesale' %}selected{% endif %}> Wholesale</option>
+              <option value="Restaurant"      {% if selected_type == 'Restaurant' %}selected{% endif %}> Restaurant</option>
+              <option value="Service"         {% if selected_type == 'Service' %}selected{% endif %}> Service</option>
+              <option value="Manufacturing"   {% if selected_type == 'Manufacturing' %}selected{% endif %}> Manufacturing</option>
+              <option value="Healthcare"      {% if selected_type == 'Healthcare' %}selected{% endif %}> Healthcare</option>
+              <option value="Education"       {% if selected_type == 'Education' %}selected{% endif %}> Education</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Availability</div>
+            <select name="availability">
+              <option value="">Any</option>
+              <option value="Weekdays" {% if selected_availability == 'Weekdays' %}selected{% endif %}> Weekdays</option>
+              <option value="Weekends" {% if selected_availability == 'Weekends' %}selected{% endif %}> Weekends</option>
+              <option value="Both"     {% if selected_availability == 'Both' %}selected{% endif %}> Both</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Business Size</div>
+            <select name="business_size">
+              <option value="">Any Size</option>
+              <option value="1-10"   {% if selected_size == '1-10' %}selected{% endif %}>1 - 10 employees</option>
+              <option value="11-50"  {% if selected_size == '11-50' %}selected{% endif %}>11 - 50 employees</option>
+              <option value="51-200" {% if selected_size == '51-200' %}selected{% endif %}>51 - 200 employees</option>
+              <option value="200+"   {% if selected_size == '200+' %}selected{% endif %}>200+ employees</option>
+            </select>
+          </div>
+
+          <button type="submit" class="apply-btn">Apply Filters</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- BUSINESSES GRID -->
+    <div class="businesses-col">
+
+      <div class="results-info">
+        <span>Showing <strong>{{ total }}</strong> businesses</span>
+        {% if search or selected_industry or selected_type or selected_availability or selected_size %}
+          <a href="{% url 'browse_businesses' %}" style="font-size:0.78rem;color:var(--violet);text-decoration:none;font-weight:600;">✕ Clear filters</a>
+        {% endif %}
+      </div>
+
+      <div class="businesses-grid">
+        {% if businesses %}
+          {% for biz in businesses %}
+          <div class="biz-card">
+
+            <div class="card-top">
+              <div class="biz-logo">{{ biz.business_name|first|upper }}</div>
+              <div class="biz-title">
+                <div class="biz-name">{{ biz.business_name }}</div>
+                <div class="biz-location"> {{ biz.location }}</div>
+              </div>
+            </div>
+
+            <div class="biz-tags">
+              {% if biz.industry %}
+                <span class="tag">{{ biz.industry }}</span>
+              {% endif %}
+              {% if biz.business_type %}
+                <span class="tag blue">{{ biz.business_type }}</span>
+              {% endif %}
+              {% if biz.availability %}
+                <span class="tag green">{{ biz.availability }}</span>
+              {% endif %}
+              {% if biz.business_size %}
+                <span class="tag">{{ biz.business_size }}</span>
+              {% endif %}
+            </div>
+
+            {% if biz.description %}
+              <div class="biz-desc">{{ biz.description }}</div>
+            {% endif %}
+
+            <div class="card-footer">
+              <a href="{% url 'send_pitch' biz.username %}" class="btn-pitch">
+                Send Pitch
+              </a>
+            </div>
+
+          </div>
+          {% endfor %} 
+
+        {% else %}
+          <div class="empty-state">
+          
+            <h3>No businesses found</h3>
+            <p>Try changing your filters or search query.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

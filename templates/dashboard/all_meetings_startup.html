@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Meetings | ReachPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --violet: #7C3AED; --violet-light: #8B5CF6; --violet-soft: #EDE9FE;
+      --violet-mid: #DDD6FE; --off-white: #F9F7FF; --text-dark: #1E1040;
+      --text-mid: #4B3F72; --text-light: #7C6FA0;
+      --success: #10B981; --warning: #F59E0B; --error: #EF4444;
+      --sidebar-w: 240px;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--off-white); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+    .sidebar { width: var(--sidebar-w); background: white; border-right: 1.5px solid var(--violet-mid); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 24px 20px; border-bottom: 1.5px solid var(--violet-mid); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--violet); text-decoration: none; }
+    .sidebar-logo .star { width: 28px; height: 28px; background: var(--violet); border-radius: 7px; display: grid; place-items: center; flex-shrink: 0; }
+    .sidebar-logo .star svg { width: 14px; height: 14px; fill: white; }
+    .sidebar-logo span { color: var(--text-dark); font-size: 0.9rem; }
+    .sidebar-user { padding: 16px 20px; border-bottom: 1.5px solid var(--violet-mid); display: flex; align-items: center; gap: 10px; }
+    .user-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--violet), #A855F7); display: grid; place-items: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.95rem; color: white; flex-shrink: 0; }
+    .user-info .name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .user-info .role { font-size: 0.72rem; color: var(--violet); background: var(--violet-soft); border-radius: 10px; padding: 1px 8px; display: inline-block; margin-top: 2px; }
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    .nav-label { font-size: 0.68rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.87rem; font-weight: 500; color: var(--text-mid); text-decoration: none; transition: all 0.2s; margin-bottom: 2px; }
+    .nav-item:hover { background: var(--violet-soft); color: var(--violet); }
+    .nav-item.active { background: var(--violet-soft); color: var(--violet); font-weight: 600; border-left: 3px solid var(--violet); }
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-bottom { padding: 16px 12px; border-top: 1.5px solid var(--violet-mid); }
+    .logout-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.87rem; color: var(--error); text-decoration: none; transition: all 0.2s; width: 100%; background: none; border: none; cursor: pointer; }
+    .logout-btn:hover { background: #FEF2F2; }
+
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: white; border-bottom: 1.5px solid var(--violet-mid); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+    .topbar-left h1 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--text-dark); }
+    .topbar-left p { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+    .back-btn { display: flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 10px; background: var(--violet-soft); color: var(--violet); font-size: 0.85rem; font-weight: 600; text-decoration: none; border: 1.5px solid var(--violet-mid); transition: all 0.2s; }
+    .back-btn:hover { background: var(--violet-mid); }
+
+    .content { padding: 28px 32px; flex: 1; }
+
+    .filter-bar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .filter-btn { padding: 8px 18px; border-radius: 20px; border: 1.5px solid var(--violet-mid); background: white; color: var(--text-mid); font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+    .filter-btn:hover { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+    .filter-btn.active { background: var(--violet); color: white; border-color: var(--violet); }
+
+    .meetings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+
+    .meeting-card { background: white; border-radius: 16px; border: 1.5px solid var(--violet-mid); overflow: hidden; transition: all 0.2s; animation: fadeUp 0.3s ease both; }
+    .meeting-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(124,58,237,0.1); border-color: var(--violet-light); }
+
+    .meeting-card-header { background: linear-gradient(135deg, var(--violet), #A855F7); padding: 20px; color: white; }
+    .meeting-card-header .date { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+    .meeting-card-header .time { font-size: 0.82rem; opacity: 0.85; margin-top: 2px; }
+
+    .meeting-card-body { padding: 18px 20px; }
+
+    .meeting-biz { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 12px; }
+
+    .meeting-detail { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-mid); margin-bottom: 8px; }
+
+    .status-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; margin-top: 8px; }
+    .status-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-tag.upcoming   { background: var(--violet-soft); color: var(--violet); }
+    .status-tag.completed  { background: #D1FAE5; color: #059669; }
+    .status-tag.cancelled  { background: #FEE2E2; color: #DC2626; }
+
+    .join-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 16px; border-radius: 8px; background: var(--violet); color: white; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+    .join-link:hover { background: var(--violet-light); }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-light); }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 14px; }
+    .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+    .empty-state p { font-size: 0.85rem; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="{% url 'landing' %}" class="sidebar-logo">
+    <div class="star"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+    StartUp <span></span>
+  </a>
+  <div class="sidebar-user">
+    <div class="user-avatar">{% if user.first_name %}{{ user.first_name|first|upper }}{% else %}U{% endif %}</div>
+    <div class="user-info">
+      <div class="name">{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</div>
+      <div class="role">Startup Owner</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="{% url 'dashboard' %}" class="nav-item"><span class="icon"></span> Dashboard</a>
+    <a href="{% url 'browse_businesses' %}" class="nav-item"><span class="icon"></span> Browse Businesses</a>
+    <a href="{% url 'all_pitches' %}" class="nav-item"><span class="icon"></span> My Pitches</a>
+    <div class="nav-label" style="margin-top:12px;">Analytics</div>
+    <a href="{% url 'all_feedback_startup' %}" class="nav-item"><span class="icon"></span> Feedback</a>
+    <a href="{% url 'all_meetings_startup' %}" class="nav-item active"><span class="icon"></span> Meetings</a>
+    
+   
+  </nav>
+  <div class="sidebar-bottom">
+    <a href="{% url 'logout' %}" class="logout-btn"><span class="icon"></span> Logout</a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>My Meetings </h1>
+      <p>All your scheduled meetings — {{ meetings|length }} total</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="back-btn">← Back to Dashboard</a>
+  </div>
+
+  <div class="content">
+
+    <div class="filter-bar">
+      <a href="{% url 'all_meetings_startup' %}" class="filter-btn {% if not selected_status %}active{% endif %}">All</a>
+      <a href="{% url 'all_meetings_startup' %}?status=upcoming" class="filter-btn {% if selected_status == 'upcoming' %}active{% endif %}"> Upcoming</a>
+      <a href="{% url 'all_meetings_startup' %}?status=completed" class="filter-btn {% if selected_status == 'completed' %}active{% endif %}"> Completed</a>
+      <a href="{% url 'all_meetings_startup' %}?status=cancelled" class="filter-btn {% if selected_status == 'cancelled' %}active{% endif %}"> Cancelled</a>
+    </div>
+
+    {% if meetings %}
+    <div class="meetings-grid">
+      {% for meeting in meetings %}
+      <div class="meeting-card">
+        <div class="meeting-card-header">
+          <div class="date"> {{ meeting.meeting_date }}</div>
+          <div class="time"> {{ meeting.meeting_time }}</div>
+        </div>
+        <div class="meeting-card-body">
+          <div class="meeting-biz">{{ meeting.business_name }}</div>
+
+          <div class="meeting-detail"> {{ meeting.meeting_type|default:"Online" }}</div>
+
+          {% if meeting.meeting_type == 'Online' and meeting.meeting_link %}
+            <a href="{{ meeting.meeting_link }}" target="_blank" class="join-link"> Join Meeting</a>
+          {% elif meeting.meeting_type == 'Offline' and meeting.meeting_location %}
+            <div class="meeting-detail"> {{ meeting.meeting_location }}</div>
+          {% endif %}
+
+          <div><span class="status-tag {{ meeting.status }}">{{ meeting.status|capfirst }}</span></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"></div>
+      <h3>No meetings found</h3>
+      <p>{% if selected_status %}No {{ selected_status }} meetings.{% else %}No meetings scheduled yet.{% endif %}</p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,981 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Business Dashboard | ReachPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --violet: #7C3AED;
+      --violet-light: #8B5CF6;
+      --violet-soft: #EDE9FE;
+      --violet-mid: #DDD6FE;
+      --white: #ffffff;
+      --off-white: #F9F7FF;
+      --text-dark: #1E1040;
+      --text-mid: #4B3F72;
+      --text-light: #7C6FA0;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: white;
+      border-right: 1.5px solid var(--violet-mid);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+    }
+
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 24px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.05rem; color: var(--violet); text-decoration: none;
+    }
+
+    .sidebar-logo .star {
+      width: 28px; height: 28px; background: var(--violet);
+      border-radius: 7px; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .sidebar-logo .star svg { width: 14px; height: 14px; fill: white; }
+    .sidebar-logo span { color: var(--text-dark); font-size: 0.9rem; }
+
+    .sidebar-user {
+      padding: 16px 20px; border-bottom: 1.5px solid var(--violet-mid);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, #059669, #10B981);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 0.95rem; color: white; flex-shrink: 0;
+    }
+
+    .user-info .name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .user-info .role {
+      font-size: 0.72rem; color: #059669;
+      background: #D1FAE5; border-radius: 10px;
+      padding: 1px 8px; display: inline-block; margin-top: 2px;
+    }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+    .nav-label {
+      font-size: 0.68rem; font-weight: 700; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; font-weight: 500;
+      color: var(--text-mid); text-decoration: none;
+      transition: all 0.2s; margin-bottom: 2px;
+    }
+
+    .nav-item:hover { background: var(--violet-soft); color: var(--violet); }
+    .nav-item.active {
+      background: var(--violet-soft); color: var(--violet);
+      font-weight: 600; border-left: 3px solid var(--violet);
+    }
+
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    .nav-badge {
+      margin-left: auto; background: var(--error);
+      color: white; font-size: 0.65rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 10px;
+    }
+
+    .sidebar-bottom { padding: 16px 12px; border-top: 1.5px solid var(--violet-mid); }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.87rem; color: var(--error); text-decoration: none;
+      transition: all 0.2s; width: 100%; background: none; border: none; cursor: pointer;
+    }
+
+    .logout-btn:hover { background: #FEF2F2; }
+
+    /* MAIN */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1; display: flex; flex-direction: column; min-height: 100vh;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: white; border-bottom: 1.5px solid var(--violet-mid);
+      padding: 16px 32px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 40;
+    }
+
+    .topbar-left h1 {
+      font-family: 'Syne', sans-serif; font-size: 1.3rem;
+      font-weight: 800; color: var(--text-dark);
+    }
+
+    .topbar-left p { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+    .notif-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--violet-soft); border: 1.5px solid var(--violet-mid);
+      display: grid; place-items: center; cursor: pointer;
+      font-size: 1rem; position: absolute;
+    }
+
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 8px; height: 8px; background: var(--error);
+      border-radius: 50%; border: 2px solid white;
+    }
+
+    /* CONTENT */
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* MESSAGES */
+    .msg-success {
+      background: #F0FDF4; border: 1px solid #BBF7D0;
+      border-radius: 10px; padding: 12px 16px;
+      font-size: 0.83rem; color: var(--success); margin-bottom: 20px;
+    }
+
+    .msg-error {
+      background: #FEF2F2; border: 1px solid #FECACA;
+      border-radius: 10px; padding: 12px 16px;
+      font-size: 0.83rem; color: var(--error); margin-bottom: 20px;
+    }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 16px; margin-bottom: 28px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .stat-card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid);
+      padding: 18px 20px; transition: all 0.2s;
+      position: relative; overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+
+    .stat-card.total::before    { background: var(--violet); }
+    .stat-card.accepted::before { background: var(--success); }
+    .stat-card.rejected::before { background: var(--error); }
+    .stat-card.pending::before  { background: var(--warning); }
+    .stat-card.feedback::before { background: #3B82F6; }
+
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(124,58,237,0.1); }
+
+    .stat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+
+    .stat-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 1rem; }
+    .stat-card.total .stat-icon    { background: var(--violet-soft); }
+    .stat-card.accepted .stat-icon { background: #D1FAE5; }
+    .stat-card.rejected .stat-icon { background: #FEE2E2; }
+    .stat-card.pending .stat-icon  { background: #FEF3C7; }
+    .stat-card.feedback .stat-icon { background: #DBEAFE; }
+
+    .stat-change { font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 8px; }
+    .stat-change.up      { background: #D1FAE5; color: var(--success); }
+    .stat-change.down    { background: #FEE2E2; color: var(--error); }
+    .stat-change.neutral { background: var(--violet-soft); color: var(--violet); }
+
+    .stat-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--text-dark); line-height: 1; margin-bottom: 4px; }
+    .stat-label { font-size: 0.75rem; color: var(--text-light); font-weight: 500; }
+
+    /* GRID LAYOUTS */
+    .grid-2 {
+      display: grid; grid-template-columns: 1.5fr 1fr;
+      gap: 20px; margin-bottom: 20px;
+      animation: fadeUp 0.4s 0.1s ease both;
+    }
+
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 20px; margin-bottom: 20px;
+      animation: fadeUp 0.4s 0.2s ease both;
+    }
+
+    /* CARD */
+    .card {
+      background: white; border-radius: 16px;
+      border: 1.5px solid var(--violet-mid); overflow: hidden;
+    }
+
+    .card-header {
+      padding: 18px 22px; border-bottom: 1.5px solid var(--violet-mid);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-header h3 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--text-dark); }
+    .card-header p  { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+
+    .view-all { font-size: 0.78rem; color: var(--violet); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .view-all:hover { opacity: 0.7; }
+
+    .card-body { padding: 18px 22px; }
+
+    /* PITCH REQUEST ITEMS */
+    .pitch-request-item {
+      background: var(--off-white); border-radius: 14px;
+      border: 1.5px solid var(--violet-mid);
+      padding: 16px 18px; margin-bottom: 12px; transition: all 0.2s;
+    }
+
+    .pitch-request-item:last-child { margin-bottom: 0; }
+    .pitch-request-item:hover { border-color: var(--violet-light); box-shadow: 0 4px 16px rgba(124,58,237,0.08); }
+
+    .pitch-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+
+    .startup-info { display: flex; align-items: center; gap: 10px; }
+
+    .startup-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--violet), #A855F7);
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 0.9rem; color: white; flex-shrink: 0;
+    }
+
+    .startup-name { font-size: 0.9rem; font-weight: 700; color: var(--text-dark); }
+    .startup-meta { font-size: 0.74rem; color: var(--text-light); margin-top: 1px; }
+    .pitch-time   { font-size: 0.72rem; color: var(--text-light); white-space: nowrap; }
+
+    .pitch-product {
+      font-size: 0.82rem; color: var(--violet);
+      background: var(--violet-soft); border-radius: 8px;
+      padding: 5px 10px; display: inline-block; margin-bottom: 8px; font-weight: 600;
+    }
+
+    .pitch-detail-label { font-size: 0.75rem; color: var(--text-mid); font-weight: 600; margin-bottom: 2px; }
+    .pitch-detail-text  { font-size: 0.8rem; color: var(--text-light); line-height: 1.5; margin-bottom: 8px; }
+
+    /* ACTION BUTTONS */
+    .pitch-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+    .btn-accept {
+      flex: 1; padding: 9px; border-radius: 10px;
+      background: #D1FAE5; color: #059669; border: 1.5px solid #6EE7B7;
+      font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+
+    .btn-accept:hover { background: #059669; color: white; border-color: #059669; }
+
+    .btn-reject {
+      flex: 1; padding: 9px; border-radius: 10px;
+      background: #FEE2E2; color: #DC2626; border: 1.5px solid #FCA5A5;
+      font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+
+    .btn-reject:hover { background: #DC2626; color: white; border-color: #DC2626; }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--text-light); }
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-state p { font-size: 0.85rem; }
+
+    /* MEETINGS */
+    .meeting-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 0; border-bottom: 1px solid #F0EAFF;
+    }
+
+    .meeting-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .meeting-date-box {
+      width: 44px; height: 48px; border-radius: 10px;
+      background: var(--violet-soft); border: 1.5px solid var(--violet-mid);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .meeting-date-box .day   { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; color: var(--violet); line-height: 1; }
+    .meeting-date-box .month { font-size: 0.6rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; }
+
+    .meeting-info { flex: 1; min-width: 0; }
+    .meeting-info .biz  { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meeting-info .time { font-size: 0.72rem; color: var(--text-light); margin-top: 2px; }
+
+    .meeting-type-tag {
+      font-size: 0.68rem; font-weight: 600; padding: 3px 8px;
+      border-radius: 8px; background: var(--violet-soft); color: var(--violet);
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    .feedback-btn {
+      font-size: 0.72rem; font-weight: 600; color: var(--violet);
+      background: var(--violet-soft); padding: 4px 10px;
+      border-radius: 8px; text-decoration: none;
+      border: 1px solid var(--violet-mid); transition: all 0.2s;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    .feedback-btn:hover { background: var(--violet); color: white; }
+
+    /* FEEDBACK */
+    .feedback-item { padding: 14px 0; border-bottom: 1px solid #F0EAFF; }
+    .feedback-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .feedback-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .feedback-startup { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+
+    .stars { display: flex; gap: 2px; }
+    .star-icon { font-size: 0.75rem; }
+
+    .feedback-text { font-size: 0.8rem; color: var(--text-light); line-height: 1.5; }
+
+    .feedback-tag { display: inline-block; margin-top: 6px; font-size: 0.7rem; font-weight: 600; padding: 2px 10px; border-radius: 8px; }
+    .feedback-tag.interested     { background: #D1FAE5; color: #059669; }
+    .feedback-tag.not-interested { background: #FEE2E2; color: #DC2626; }
+
+    /* CHART */
+    .chart-wrap { position: relative; height: 180px; }
+
+    /* MODAL OVERLAY */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(30, 16, 64, 0.5);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white; border-radius: 20px;
+      border: 1.5px solid var(--violet-mid);
+      padding: 32px; width: 100%; max-width: 480px;
+      box-shadow: 0 24px 60px rgba(30,16,64,0.2);
+      animation: modalIn 0.3s ease both;
+      max-height: 90vh; overflow-y: auto;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--text-dark); }
+
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--off-white); border: 1.5px solid var(--violet-mid);
+      display: grid; place-items: center; cursor: pointer;
+      font-size: 1rem; transition: all 0.2s; color: var(--text-light);
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover { background: #FEE2E2; color: var(--error); }
+
+    .modal-startup-info {
+      background: var(--violet-soft); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .modal-startup-info .icon { font-size: 1.2rem; }
+    .modal-startup-info .name { font-size: 0.88rem; font-weight: 700; color: var(--text-dark); }
+    .modal-startup-info .product { font-size: 0.76rem; color: var(--text-light); margin-top: 2px; }
+
+    .modal-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+    .modal-field label { font-size: 0.82rem; font-weight: 600; color: var(--text-mid); }
+    .modal-field label .req { color: var(--violet); }
+
+    .modal-field input,
+    .modal-field select,
+    .modal-field textarea {
+      padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid var(--violet-mid);
+      background: var(--off-white); font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; color: var(--text-dark);
+      outline: none; transition: all 0.2s; width: 100%;
+    }
+
+    .modal-field input:focus,
+    .modal-field select:focus,
+    .modal-field textarea:focus {
+      border-color: var(--violet); background: white;
+      box-shadow: 0 0 0 3px var(--violet-soft);
+    }
+
+    .modal-field textarea { resize: vertical; min-height: 80px; }
+
+    .modal-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .modal-type-options { display: flex; gap: 10px; }
+
+    .modal-type-opt {
+      flex: 1; padding: 10px; border-radius: 10px;
+      border: 1.5px solid var(--violet-mid);
+      background: var(--off-white); cursor: pointer;
+      transition: all 0.2s; text-align: center;
+    }
+
+    .modal-type-opt:hover,
+    .modal-type-opt.selected { border-color: var(--violet); background: var(--violet-soft); }
+
+    .modal-type-opt .t-icon  { font-size: 1.2rem; margin-bottom: 3px; }
+    .modal-type-opt .t-label { font-size: 0.78rem; font-weight: 600; color: var(--text-dark); }
+
+    .modal-btns { display: flex; gap: 10px; margin-top: 24px; }
+
+    .modal-cancel {
+      flex: 1; padding: 12px; border-radius: 10px;
+      background: var(--off-white); color: var(--text-mid);
+      border: 1.5px solid var(--violet-mid);
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    .modal-cancel:hover { background: var(--violet-mid); }
+
+    .modal-submit-accept {
+      flex: 2; padding: 12px; border-radius: 10px;
+      background: var(--success); color: white; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    .modal-submit-accept:hover { background: #059669; transform: translateY(-1px); }
+
+    .modal-submit-reject {
+      flex: 2; padding: 12px; border-radius: 10px;
+      background: var(--error); color: white; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    .modal-submit-reject:hover { background: #DC2626; transform: translateY(-1px); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="{% url 'landing' %}" class="sidebar-logo">
+    <div class="star">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+    StartUp <span></span>
+  </a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">
+      {% if user.first_name %}{{ user.first_name|first|upper }}{% else %}B{% endif %}
+    </div>
+    <div class="user-info">
+      <div class="name">{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</div>
+      <div class="role"> Business Owner</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="{% url 'business_dashboard' %}" class="nav-item active">
+      <span class="icon"></span> Dashboard
+    </a>
+    <a href="{% url 'all_requests' %}" class="nav-item">
+      <span class="icon"></span> Pitch Requests
+      {% if pending %}<span class="nav-badge">{{ pending }}</span>{% endif %}
+    </a>
+    <a href="{% url 'all_meetings_business' %}" class="nav-item">
+      <span class="icon"></span> Meetings
+    </a>
+
+    <div class="nav-label" style="margin-top:12px;">Feedback</div>
+    <a href="{% url 'all_feedback_business' %}" class="nav-item">
+      <span class="icon"></span> Feedback History
+    </a>
+
+  </nav>
+
+  <div class="sidebar-bottom">
+    <a href="{% url 'logout' %}" class="logout-btn">
+      <span class="icon"></span> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Welcome back, {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}! 👋</h1>
+      <p>Here's your business activity on ReachPulse today.</p>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- MESSAGES -->
+    {% if messages %}
+      {% for message in messages %}
+        {% if message.tags == 'error' %}
+          <div class="msg-error"> {{ message }}</div>
+        {% else %}
+          <div class="msg-success"> {{ message }}</div>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    <!-- ① STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-card total">
+        <div class="stat-top"><div class="stat-icon"></div><span class="stat-change neutral">Total</span></div>
+        <div class="stat-num">{{ total_requests|default:"0" }}</div>
+        <div class="stat-label">Total Requests</div>
+      </div>
+      <div class="stat-card accepted">
+        <div class="stat-top"><div class="stat-icon"></div><span class="stat-change up">Good</span></div>
+        <div class="stat-num">{{ accepted|default:"0" }}</div>
+        <div class="stat-label">Accepted</div>
+      </div>
+      <div class="stat-card rejected">
+        <div class="stat-top"><div class="stat-icon"></div><span class="stat-change down">Rejected</span></div>
+        <div class="stat-num">{{ rejected|default:"0" }}</div>
+        <div class="stat-label">Rejected</div>
+      </div>
+      <div class="stat-card pending">
+        <div class="stat-top"><div class="stat-icon"></div><span class="stat-change neutral">Waiting</span></div>
+        <div class="stat-num">{{ pending|default:"0" }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card feedback">
+        <div class="stat-top"><div class="stat-icon"></div><span class="stat-change neutral">Given</span></div>
+        <div class="stat-num">{{ feedback_given|default:"0" }}</div>
+        <div class="stat-label">Feedback Given</div>
+      </div>
+    </div>
+
+    <!-- ② GRID 2 — INCOMING PITCHES + IMAGE -->
+    <div class="grid-2">
+
+      <!-- INCOMING PITCHES -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Incoming Pitch Requests</h3>
+            <p>Pending requests waiting for your response</p>
+          </div>
+          <a href="{% url 'all_requests' %}" class="view-all">View all →</a>
+        </div>
+        <div class="card-body">
+          {% if incoming_pitches %}
+            {% for pitch in incoming_pitches %}
+            <div class="pitch-request-item">
+              <div class="pitch-top">
+                <div class="startup-info">
+                  <div class="startup-avatar">{{ pitch.startup_name|first|upper }}</div>
+                  <div>
+                    <div class="startup-name">{{ pitch.startup_name }}</div>
+                    <div class="startup-meta">{{ pitch.purpose }}</div>
+                  </div>
+                </div>
+                <div class="pitch-time">{{ pitch.created_at|date:"M d, Y" }}</div>
+              </div>
+
+              <span class="pitch-product"> {{ pitch.product_name }}</span>
+
+              {% if pitch.product_description %}
+                <div class="pitch-detail-label"> Product Description:</div>
+                <div class="pitch-detail-text">{{ pitch.product_description }}</div>
+              {% endif %}
+
+              {% if pitch.purpose %}
+                <div class="pitch-detail-label"> Purpose:</div>
+                <div class="pitch-detail-text">{{ pitch.purpose }}</div>
+              {% endif %}
+
+              {% if pitch.special_message %}
+                <div class="pitch-detail-label"> Message:</div>
+                <div class="pitch-detail-text">"{{ pitch.special_message }}"</div>
+              {% endif %}
+
+              <div class="pitch-actions">
+                <button class="btn-accept"
+                  data-id="{{ pitch.id }}"
+                  data-startup="{{ pitch.startup_name }}"
+                  data-product="{{ pitch.product_name }}"
+                  onclick="openAcceptModal(this.dataset.id, this.dataset.startup, this.dataset.product)">
+                   Accept
+                </button>
+                <button class="btn-reject"
+                  data-id="{{ pitch.id }}"
+                  data-startup="{{ pitch.startup_name }}"
+                  data-product="{{ pitch.product_name }}"
+                  onclick="openRejectModal(this.dataset.id, this.dataset.startup, this.dataset.product)">
+                   Reject
+                </button>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="empty-state">
+      
+            <p>No pending pitch requests.<br/>Check back later!</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- IMAGE CARD -->
+      <div class="card" style="overflow:hidden; min-height:280px;">
+        <img
+          src="{% static 'images/business_banner.jpg' %}"
+          alt="Business Growth"
+          style="width:100%; height:100%; min-height:280px; object-fit:cover; object-position:center; display:block;"
+        />
+      </div>
+
+    </div>
+
+    <!-- ③ GRID 3 — CHART + MEETINGS + FEEDBACK -->
+    <div class="grid-3">
+
+      <!-- CHART -->
+      <div class="card">
+        <div class="card-header">
+          <div><h3>Pitch Overview</h3><p>Accepted vs Rejected vs Pending</p></div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <canvas id="bizChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPCOMING MEETINGS -->
+      <div class="card">
+        <div class="card-header">
+          <div><h3>Upcoming Meetings</h3><p>Your scheduled calls</p></div>
+          <a href="{% url 'all_meetings_business' %}" class="view-all">View all →</a>
+        </div>
+        <div class="card-body">
+          {% if upcoming_meetings %}
+            {% for meeting in upcoming_meetings %}
+            <div class="meeting-item">
+              <div class="meeting-date-box">
+                <div class="day">{{ meeting.meeting_date|slice:":5" }}</div>
+                <div class="month">Soon</div>
+              </div>
+              <div class="meeting-info">
+                <div class="biz">{{ meeting.startup_name }}</div>
+                <div class="time"> {{ meeting.meeting_date }}</div>
+                <div class="time"> {{ meeting.meeting_time }}</div>
+                {% if meeting.meeting_type == 'Online' and meeting.meeting_link %}
+                  <div class="time">
+                     <a href="{{ meeting.meeting_link }}" target="_blank"
+                       style="color:var(--violet);font-weight:600;font-size:0.72rem;">
+                      Join Meeting
+                    </a>
+                  </div>
+                {% elif meeting.meeting_type == 'Offline' and meeting.meeting_location %}
+                  <div class="time"> {{ meeting.meeting_location }}</div>
+                {% endif %}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+                <span class="meeting-type-tag">{{ meeting.meeting_type|default:"Online" }}</span>
+                <a href="{% url 'give_feedback' meeting.id %}" class="feedback-btn"> Feedback</a>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="empty-state">
+           
+            <p>No upcoming meetings yet.<br/>Accept a pitch first!</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- RECENT FEEDBACK -->
+      <div class="card">
+        <div class="card-header">
+          <div><h3>Recent Feedback Given</h3><p>Your latest feedback</p></div>
+          <a href="{% url 'all_feedback_business' %}" class="view-all">View all →</a>
+        </div>
+        <div class="card-body">
+          {% if recent_feedback %}
+            {% for fb in recent_feedback %}
+            <div class="feedback-item">
+              <div class="feedback-top">
+                <span class="feedback-startup">{{ fb.startup_name }}</span>
+                <div class="stars">
+                  {% if fb.rating %}
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= fb.rating %}
+                        <span class="star-icon">⭐</span>
+                      {% else %}
+                        <span class="star-icon" style="opacity:0.3;">⭐</span>
+                      {% endif %}
+                    {% endfor %}
+                  {% endif %}
+                </div>
+              </div>
+              <div class="feedback-text">{{ fb.suggestions|default:"No suggestions." }}</div>
+              {% if fb.interested %}
+                <span class="feedback-tag interested"> Interested</span>
+              {% else %}
+                <span class="feedback-tag not-interested"> Not Interested</span>
+              {% endif %}
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="empty-state">
+           
+            <p>No feedback given yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ACCEPT MODAL -->
+<div class="modal-overlay" id="acceptOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3> Accept Pitch Request</h3>
+      <button class="modal-close" onclick="closeModal('acceptOverlay')">✕</button>
+    </div>
+
+    <div class="modal-startup-info">
+  
+      <div>
+        <div class="name" id="acceptStartupName">Startup Name</div>
+        <div class="product" id="acceptProductName">Product Name</div>
+      </div>
+    </div>
+
+    <form method="POST" action="" id="acceptForm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="accept"/>
+
+      <div class="modal-field-row">
+        <div class="modal-field">
+          <label>Meeting Date <span class="req">*</span></label>
+          <input type="date" name="meeting_date" id="acceptDate" required/>
+        </div>
+        <div class="modal-field">
+          <label>Meeting Time <span class="req">*</span></label>
+          <select name="meeting_time" required>
+            <option value="" disabled selected>Select time</option>
+            <option value="9:00 AM - 10:00 AM">9:00 AM - 10:00 AM</option>
+            <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+            <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+            <option value="12:00 PM - 1:00 PM">12:00 PM - 1:00 PM</option>
+            <option value="2:00 PM - 3:00 PM">2:00 PM - 3:00 PM</option>
+            <option value="3:00 PM - 4:00 PM">3:00 PM - 4:00 PM</option>
+            <option value="4:00 PM - 5:00 PM">4:00 PM - 5:00 PM</option>
+            <option value="5:00 PM - 6:00 PM">5:00 PM - 6:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label>Meeting Type <span class="req">*</span></label>
+        <input type="hidden" name="meeting_type" id="acceptMeetingType" value="Online"/>
+        <div class="modal-type-options">
+          <div class="modal-type-opt selected" onclick="selectModalType(this, 'Online')">
+          
+            <div class="t-label">Online</div>
+          </div>
+          <div class="modal-type-opt" onclick="selectModalType(this, 'Offline')">
+           
+            <div class="t-label">Offline</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-field" id="meetingLinkField">
+        <label>Meeting Link</label>
+        <input type="text" name="meeting_link" placeholder="https://meet.google.com/..."/>
+      </div>
+
+      <div class="modal-field" id="meetingLocationField" style="display:none;">
+        <label>Meeting Location <span class="req">*</span></label>
+        <input type="text" name="meeting_location" placeholder="e.g. Office, Anna Nagar, Chennai"/>
+      </div>
+
+      <div class="modal-btns">
+        <button type="button" class="modal-cancel" onclick="closeModal('acceptOverlay')">Cancel</button>
+        <button type="submit" class="modal-submit-accept">Confirm & Accept</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="rejectOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Reject Pitch Request</h3>
+      <button class="modal-close" onclick="closeModal('rejectOverlay')">✕</button>
+    </div>
+
+    <div class="modal-startup-info">
+    
+      <div>
+        <div class="name" id="rejectStartupName">Startup Name</div>
+        <div class="product" id="rejectProductName">Product Name</div>
+      </div>
+    </div>
+
+    <form method="POST" action="" id="rejectForm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="reject"/>
+
+      <div class="modal-field">
+        <label>Reason for Rejection <span class="req">*</span></label>
+        <select name="rejection_reason" required>
+          <option value="" disabled selected>Select reason</option>
+          <option value="Not relevant to our business">Not relevant to our business</option>
+          <option value="Already using a similar product">Already using a similar product</option>
+          <option value="Not the right time">Not the right time</option>
+          <option value="Budget constraints">Budget constraints</option>
+          <option value="Product not mature enough">Product not mature enough</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label>Message to Startup (optional)</label>
+        <textarea name="rejection_message" placeholder="Add a helpful note for the startup..."></textarea>
+      </div>
+
+      <div class="modal-btns">
+        <button type="button" class="modal-cancel" onclick="closeModal('rejectOverlay')">Cancel</button>
+        <button type="submit" class="modal-submit-reject"> Confirm Rejection</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Chart
+  var acceptedCount = parseInt("{{ accepted|default:0 }}") || 0;
+  var rejectedCount = parseInt("{{ rejected|default:0 }}") || 0;
+  var pendingCount  = parseInt("{{ pending|default:0 }}")  || 0;
+
+  var canvas = document.getElementById('bizChart');
+  if (canvas) {
+    new Chart(canvas.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Accepted', 'Rejected', 'Pending'],
+        datasets: [{
+          data: [acceptedCount, rejectedCount, pendingCount],
+          backgroundColor: ['#10B981', '#EF4444', '#F59E0B'],
+          borderWidth: 0, hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '65%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { font: { family: 'DM Sans', size: 11 }, padding: 16, usePointStyle: true }
+          }
+        }
+      }
+    });
+  }
+
+  function openAcceptModal(pitchId, startupName, productName) {
+    document.getElementById('acceptStartupName').textContent = startupName;
+    document.getElementById('acceptProductName').textContent = productName;
+    document.getElementById('acceptForm').action = '/businesses/handle-pitch/' + pitchId + '/';
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('acceptDate').setAttribute('min', today);
+    document.getElementById('acceptOverlay').classList.add('show');
+  }
+
+  function openRejectModal(pitchId, startupName, productName) {
+    document.getElementById('rejectStartupName').textContent = startupName;
+    document.getElementById('rejectProductName').textContent = productName;
+    document.getElementById('rejectForm').action = '/businesses/handle-pitch/' + pitchId + '/';
+    document.getElementById('rejectOverlay').classList.add('show');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  document.getElementById('acceptOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal('acceptOverlay');
+  });
+
+  document.getElementById('rejectOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal('rejectOverlay');
+  });
+
+  function selectModalType(el, value) {
+    document.querySelectorAll('#acceptOverlay .modal-type-opt').forEach(function(t) {
+      t.classList.remove('selected');
+    });
+    el.classList.add('selected');
+    document.getElementById('acceptMeetingType').value = value;
+
+    if (value === 'Online') {
+      document.getElementById('meetingLinkField').style.display = 'flex';
+      document.getElementById('meetingLinkField').style.flexDirection = 'column';
+      document.getElementById('meetingLocationField').style.display = 'none';
+    } else {
+      document.getElementById('meetingLinkField').style.display = 'none';
+      document.getElementById('meetingLocationField').style.display = 'flex';
+      document.getElementById('meetingLocationField').style.flexDirection = 'column';
+    }
+  }
+</script>
+
+</body>
+</html>
